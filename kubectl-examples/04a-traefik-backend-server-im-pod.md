@@ -55,16 +55,17 @@ Das Traefik-Image enthält `sh` und `wget` (BusyBox), aber kein `curl` und kein 
 TPOD=$(kubectl -n ingress get pods -o name | grep traefik | head -1)
 echo $TPOD
 
-# Rohausgabe direkt im Pod
-kubectl -n ingress exec $TPOD -- wget -qO- http://localhost:8080/api/http/services
+# Alle Services, schön formatiert (jq läuft lokal, nicht im Pod)
+kubectl -n ingress exec $TPOD -- wget -qO- http://localhost:8080/api/http/services | jq
 ```
 
 Auf einem geteilten Cluster stehen hier die Services aller Teilnehmer. Der Name ist
-`<namespace>-<service>-<port>@kubernetes`. Filter lokal mit jq:
+`<namespace>-<service>-<port>@kubernetes`. Deshalb filtern wir auf den eigenen Namespace:
 
 ```
+NS=$(kubectl config view --minify -o jsonpath='{.contexts[0].context.namespace}')
 kubectl -n ingress exec $TPOD -- wget -qO- http://localhost:8080/api/http/services \
-  | jq '.[] | select(.name | test("apple|banana")) | {name, servers: .loadBalancer.servers, status: .serverStatus}'
+  | jq --arg ns "$NS" '.[] | select(.name | startswith($ns + "-")) | {name, servers: .loadBalancer.servers, status: .serverStatus}'
 ```
 
 Erwartet (IPs sind Beispiele):
@@ -81,7 +82,7 @@ Welcher Router (Host/Pfad) zeigt auf welchen Service?
 
 ```
 kubectl -n ingress exec $TPOD -- wget -qO- http://localhost:8080/api/http/routers \
-  | jq '.[] | select(.name | test("example-ingress")) | {name, rule, service}'
+  | jq --arg ns "$NS" '.[] | select(.name | startswith($ns + "-")) | {name, rule, service}'
 ```
 
 ## Step 3: Mit Kubernetes vergleichen
@@ -107,7 +108,10 @@ Den Befehl aus Step 2 wiederholen: Es erscheinen jetzt 3 Server.
 kubectl scale deploy apple-app --replicas=1
 ```
 
-## Step 5: Aufräumen
+## Hinweis: IngressRoute dringelassen
+
+Der IngressRoute `traefik-api-intern` kann im Cluster bleiben. Er öffnet nur den internen Entrypoint
+`traefik` (Port 8080), der von außen nicht erreichbar ist. Wer ihn doch entfernen will:
 
 ```
 kubectl delete -f traefik-api.yml
