@@ -164,6 +164,13 @@ exit
 kubectl delete -f .
 ```
 
+Wegen `reclaimPolicy: Retain` bleiben das PV (Status `Released`) und das Verzeichnis auf dem NFS-Server liegen. Das PV räumt man bei Bedarf selbst weg:
+
+```
+kubectl get pv
+kubectl delete pv <pv-name>
+```
+
 
 ## Teil 2: Verzeichnisname selbst bestimmen (dynamisch mit subDir)
 
@@ -404,6 +411,8 @@ EOF
 
 ```
 kubectl apply -f 02-pvc.yaml
+# kann kurz dauern, direkt danach steht der PVC noch auf Pending
+kubectl wait --for=jsonpath='{.status.phase}'=Bound pvc/pvc-share-${NAME} --timeout=60s
 # STATUS: Bound
 kubectl get pvc pvc-share-${NAME}
 ```
@@ -471,7 +480,9 @@ kubectl get pv pv-share-${NAME} -o jsonpath='{.spec.claimRef}{"\n"}'
 
 ```
 kubectl patch pv pv-share-${NAME} --type=json -p='[{"op":"remove","path":"/spec/claimRef"}]'
-# kurz warten: STATUS Bound
+# kann etwas dauern (auf DOKS auch mal über 20 Sekunden)
+kubectl wait --for=jsonpath='{.status.phase}'=Bound pvc/pvc-share-${NAME} --timeout=120s
+# STATUS: Bound
 kubectl get pv pv-share-${NAME}
 kubectl get pvc pvc-share-${NAME}
 ```
