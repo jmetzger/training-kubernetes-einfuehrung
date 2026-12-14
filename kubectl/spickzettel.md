@@ -88,6 +88,13 @@ kubectl get deploy --show-labels
 
 ```
 
+## Zu den nodes 
+
+```
+kubectl get nodes
+kubectl get nodes -o wide
+```
+
 
 
 ## Zu den Pods 
