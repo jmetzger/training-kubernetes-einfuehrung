@@ -23,6 +23,13 @@ kubectl get pods
 kubectl describe pods testpod 
 ```
 
+## Aufräumen 
+
+```
+kubectl delete po testpod nginx 
+pod "nginx" deleted f
+```
+
 ## Ref:
 
   * https://kubernetes.io/docs/reference/generated/kubectl/kubectl-commands#run
