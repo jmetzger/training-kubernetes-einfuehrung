@@ -18,8 +18,6 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: nginx-static-web
-  labels:
-    webserver: nginx
 spec:
   containers:
   - name: web
