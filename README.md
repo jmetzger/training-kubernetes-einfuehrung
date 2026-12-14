@@ -311,6 +311,7 @@
         
   1. Kubernetes Verläßlichkeit erreichen 
      * [Keine 2 pods auf gleichem Node - PodAntinAffinity](kubectl-examples/18-pod-anti-affinity.md)
+     * [Pods wirklich gleichmäßig auf Nodes verteilen (topologySpreadConstraints)](ha/pods-gleichmaessig-verteilen.md)
       
   1. Metrics-Server / Größe Cluster 
      * [Metrics-Server mit helm installieren](metrics-server-helm.md)

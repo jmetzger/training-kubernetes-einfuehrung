@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="Arial, Helvetica, sans-serif">
+<rect width="960" height="300" rx="12" fill="#ffffff"/>
+<rect x="15" y="15" width="300" height="270" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="165" y="45" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle">1. Ohne Regel</text>
+<rect x="30" y="65" width="84" height="160" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+<text x="72" y="215" font-size="13" fill="#1f2937" font-weight="normal" text-anchor="middle">Node A</text>
+<rect x="123" y="65" width="84" height="160" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+<text x="165" y="215" font-size="13" fill="#1f2937" font-weight="normal" text-anchor="middle">Node B</text>
+<rect x="216" y="65" width="84" height="160" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+<text x="258" y="215" font-size="13" fill="#1f2937" font-weight="normal" text-anchor="middle">Node C</text>
+<text x="165" y="260" font-size="15" fill="#dc2626" font-weight="bold" text-anchor="middle">Alles auf einem Node</text>
+<rect x="330" y="15" width="300" height="270" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="480" y="45" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle">2. Mit Regel</text>
+<rect x="345" y="65" width="84" height="160" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+<text x="387" y="215" font-size="13" fill="#1f2937" font-weight="normal" text-anchor="middle">Node A</text>
+<rect x="438" y="65" width="84" height="160" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+<text x="480" y="215" font-size="13" fill="#1f2937" font-weight="normal" text-anchor="middle">Node B</text>
+<rect x="531" y="65" width="84" height="160" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+<text x="573" y="215" font-size="13" fill="#1f2937" font-weight="normal" text-anchor="middle">Node C</text>
+<text x="480" y="260" font-size="15" fill="#15803d" font-weight="bold" text-anchor="middle">Gleichmaessig verteilt</text>
+<rect x="645" y="15" width="300" height="270" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="795" y="45" font-size="18" fill="#1f2937" font-weight="bold" text-anchor="middle">3. Nach Scale-down</text>
+<rect x="660" y="65" width="84" height="160" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+<text x="702" y="215" font-size="13" fill="#1f2937" font-weight="normal" text-anchor="middle">Node A</text>
+<rect x="753" y="65" width="84" height="160" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+<text x="795" y="215" font-size="13" fill="#1f2937" font-weight="normal" text-anchor="middle">Node B</text>
+<rect x="846" y="65" width="84" height="160" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+<text x="888" y="215" font-size="13" fill="#1f2937" font-weight="normal" text-anchor="middle">Node C</text>
+<text x="795" y="260" font-size="15" fill="#b45309" font-weight="bold" text-anchor="middle">Wieder schief: rollout restart</text>
+<rect x="38" y="165" width="32" height="30" rx="6" fill="#326ce5"/>
+<text x="54" y="185" font-size="11" fill="#ffffff" font-weight="normal" text-anchor="middle">Pod</text>
+<rect x="74" y="165" width="32" height="30" rx="6" fill="#326ce5"/>
+<text x="90" y="185" font-size="11" fill="#ffffff" font-weight="normal" text-anchor="middle">Pod</text>
+<rect x="38" y="129" width="32" height="30" rx="6" fill="#326ce5"/>
+<text x="54" y="149" font-size="11" fill="#ffffff" font-weight="normal" text-anchor="middle">Pod</text>
+<rect x="74" y="129" width="32" height="30" rx="6" fill="#326ce5"/>
+<text x="90" y="149" font-size="11" fill="#ffffff" font-weight="normal" text-anchor="middle">Pod</text>
+<rect x="38" y="93" width="32" height="30" rx="6" fill="#326ce5"/>
+<text x="54" y="113" font-size="11" fill="#ffffff" font-weight="normal" text-anchor="middle">Pod</text>
+<rect x="74" y="93" width="32" height="30" rx="6" fill="#326ce5"/>
+<text x="90" y="113" font-size="11" fill="#ffffff" font-weight="normal" text-anchor="middle">Pod</text>
+<rect x="353" y="165" width="32" height="30" rx="6" fill="#326ce5"/>
+<text x="369" y="185" font-size="11" fill="#ffffff" font-weight="normal" text-anchor="middle">Pod</text>
+<rect x="389" y="165" width="32" height="30" rx="6" fill="#326ce5"/>
+<text x="405" y="185" font-size="11" fill="#ffffff" font-weight="normal" text-anchor="middle">Pod</text>
+<rect x="446" y="165" width="32" height="30" rx="6" fill="#326ce5"/>
+<text x="462" y="185" font-size="11" fill="#ffffff" font-weight="normal" text-anchor="middle">Pod</text>
+<rect x="482" y="165" width="32" height="30" rx="6" fill="#326ce5"/>
+<text x="498" y="185" font-size="11" fill="#ffffff" font-weight="normal" text-anchor="middle">Pod</text>
+<rect x="539" y="165" width="32" height="30" rx="6" fill="#326ce5"/>
+<text x="555" y="185" font-size="11" fill="#ffffff" font-weight="normal" text-anchor="middle">Pod</text>
+<rect x="575" y="165" width="32" height="30" rx="6" fill="#326ce5"/>
+<text x="591" y="185" font-size="11" fill="#ffffff" font-weight="normal" text-anchor="middle">Pod</text>
+<rect x="854" y="165" width="32" height="30" rx="6" fill="#326ce5"/>
+<text x="870" y="185" font-size="11" fill="#ffffff" font-weight="normal" text-anchor="middle">Pod</text>
+<rect x="890" y="165" width="32" height="30" rx="6" fill="#326ce5"/>
+<text x="906" y="185" font-size="11" fill="#ffffff" font-weight="normal" text-anchor="middle">Pod</text>
+<rect x="761" y="165" width="32" height="30" rx="6" fill="#326ce5"/>
+<text x="777" y="185" font-size="11" fill="#ffffff" font-weight="normal" text-anchor="middle">Pod</text>
+<rect x="797" y="165" width="32" height="30" rx="6" fill="#326ce5"/>
+<text x="813" y="185" font-size="11" fill="#ffffff" font-weight="normal" text-anchor="middle">Pod</text>
+</svg>
