@@ -11,6 +11,11 @@ cd cftest
 ```
 
 ```
+nano 02-deploy.yml
+```
+
+
+```
 apiVersion: apps/v1
 kind: Deployment
 metadata:
