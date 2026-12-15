@@ -209,7 +209,7 @@ kubectl exec -it deploy/mariadb-client -- bash
 ```
 
 ```
-mysql -uext -p$MARIADB_ROOT_PASSWORD -h mariadb
+mysql -uext -p$MARIADB_ROOT_PASSWORD -h mariadb --ssl=FALSE 
 ```
 
 ```
