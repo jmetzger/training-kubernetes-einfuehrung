@@ -41,6 +41,11 @@ kubectl get pods -l app=mariadb
 ```
 
 ```
+POD=$(kubectl get pods -l app=mariadb -o name) 
+kubecctl describe $POD
+```
+
+```
 # In dem deployment den 1. pod
 kubectl logs deploy/mariadb-deployment
 ```
