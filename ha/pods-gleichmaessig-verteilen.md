@@ -52,6 +52,11 @@ spec:
 | `matchLabelKeys` | Auch nach einem Update bleibt es gleichmaessig |
 | `labelSelector` | Diese Pods werden gezaehlt |
 
+**Warum `matchLabelKeys`?** Bei einem Update laufen alte und neue Pods gleichzeitig.
+Ohne diese Zeile zaehlt der Scheduler beide zusammen: Ein Node mit vielen alten Pods wirkt voll,
+die neuen Pods weichen aus. Sind die alten Pods weg, kann dieser Node leer sein (z.B. 3 / 3 / 0).
+Mit der Zeile zaehlt er nur die Pods der neuen Version.
+
 ```
 kubectl apply -f . -n verteilung-<tlnN>
 kubectl rollout status deploy/web -n verteilung-<tlnN>
