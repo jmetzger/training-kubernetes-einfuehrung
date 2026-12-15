@@ -1,6 +1,6 @@
 # ConfigMap Example (Mariadb) 
 
-## Schritt 1: configmap 
+## Schritt 1: deployment 
 
 ```
 cd 
@@ -8,6 +8,42 @@ mkdir -p manifests
 cd manifests
 mkdir cftest 
 cd cftest 
+```
+
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mariadb-deployment
+spec:
+  selector:
+    matchLabels:
+      app: mariadb
+  replicas: 1 
+  template:
+    metadata:
+      labels:
+        app: mariadb
+    spec:
+      containers:
+      - name: mariadb-cont
+        image: mariadb:10.11
+```
+
+```
+kubectl apply -f .
+kubectl get pods -l app=mariadb
+```
+
+```
+# In dem deployment den 1. pod
+kubectl logs deploy/mariadb-deployment
+```
+
+
+## Schritt 2: configmap 
+
+```
 nano 01-configmap.yml 
 ```
 
@@ -31,7 +67,7 @@ kubectl get cm mariadb-configmap -o yaml
 ```
 
 
-## Schritt 2: Deployment 
+## Schritt 3: Deployment (anpassen) 
 ```
 nano 02-deploy.yml
 ```
@@ -73,7 +109,7 @@ env | grep TEST
 exit
 ```
 
-## Schritt 3: Service for mariadb 
+## Schritt 4: Service for mariadb 
 
 ```
 nano 03-service.yml 
@@ -97,7 +133,7 @@ spec:
 kubectl apply -f 03-service.yml 
 ```
 
-## Schritt 4: client aufsetzen 
+## Schritt 5: client aufsetzen 
 
 ```
 nano 04-client.yml 
@@ -139,7 +175,7 @@ kubectl exec -it deploy/mariadb-client -- bash
 apt update; apt install -y mariadb-client iputils-ping
 ```
 
-## Schritt 5: mysql-zugang von aussen erstellen 
+## Schritt 6: mysql-zugang von aussen erstellen 
 
 ```
 kubectl exec -it deploy/mariadb-deployment -- bash
@@ -156,7 +192,7 @@ grant all on *.* to ext@'%';
 
 ```
 
-## Schritt 6: mysql von client aus testen 
+## Schritt 7: mysql von client aus testen 
 
 ```
 kubectl exec -it deploy/mariadb-client -- bash
