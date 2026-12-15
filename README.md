@@ -106,6 +106,7 @@
   1. Kubernetes Praxis
      * [Befehle in pod ausführen - Übung](kubectl-examples/15-exec-example.md)
      * [Welche Pods mit Namen gehören zu einem Service](tipps-tricks/welche-pods-mit-namen-gehoeren-zu-einem-service.md)
+     * [Pods wirklich gleichmäßig auf Nodes verteilen (topologySpreadConstraints)](ha/pods-gleichmaessig-verteilen.md)
 
   1. Security
      * [ServiceLinks nicht in env in Pod einbinden](security/service-nicht-einhaengen-in-pod.md)
@@ -311,7 +312,6 @@
         
   1. Kubernetes Verläßlichkeit erreichen 
      * [Keine 2 pods auf gleichem Node - PodAntinAffinity](kubectl-examples/18-pod-anti-affinity.md)
-     * [Pods wirklich gleichmäßig auf Nodes verteilen (topologySpreadConstraints)](ha/pods-gleichmaessig-verteilen.md)
       
   1. Metrics-Server / Größe Cluster 
      * [Metrics-Server mit helm installieren](metrics-server-helm.md)
