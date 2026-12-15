@@ -42,7 +42,7 @@ kubectl get pods -l app=mariadb
 
 ```
 POD=$(kubectl get pods -l app=mariadb -o name) 
-kubecctl describe $POD
+kubectl describe $POD
 ```
 
 ```
