@@ -34,7 +34,7 @@ Taints auf dem Node vergeben sind.
 # You will see a taint here 
 kubectl cordon n11
 kubectl cordon n111
-kubectl describe n111 | grep -i taint 
+kubectl describe node n111 | grep -i taint 
 ```
 
 
@@ -73,7 +73,7 @@ spec:
 ```
 kubectl apply -f . 
 kubectl get po nginx-test-no-tol
-kubectl get describe nginx-test-no-tol
+kubectl describe po nginx-test-no-tol
 ```
 
 ## Step 4:
