@@ -140,6 +140,7 @@
 
   1. Helm Advanced
      * [Helm Dependencies Exercise](/helm/dependencies/exercise.md)
+     * [Uebung: Abhaengigkeit in einem Hersteller-Chart ersetzen](/helm/dependencies/exercise-vendor-umbrella.md)
 
   1. Helm - Fehleranalye
      * [Beispiel Cloudpirates - helm chart nginx](helm/cloudpirates-helm-chart-nginx-fehleranalyse.md)

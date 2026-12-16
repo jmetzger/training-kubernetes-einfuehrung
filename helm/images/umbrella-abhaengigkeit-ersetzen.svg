@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="640" viewBox="0 0 1100 640" font-family="Arial, sans-serif">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#334155"/></marker></defs>
+<rect width="1100" height="640" fill="#fff"/>
+<text x="550" y="38" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle">Abhängigkeit ersetzen, ohne das Hersteller-Chart dauerhaft zu ändern</text>
+<rect x="30" y="80" width="300" height="250" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="180" y="110" font-size="18" font-weight="bold" fill="#0f172a" text-anchor="middle">1. Hersteller-Chart</text>
+<text x="180" y="132" font-size="14" font-weight="normal" fill="#0f172a" text-anchor="middle">vendor-umbrella 1.2.3</text>
+<rect x="60" y="160" width="240" height="50" rx="10" fill="#fff" stroke="#64748b" stroke-width="2"/>
+<text x="180" y="191" font-size="16" font-weight="normal" fill="#0f172a" text-anchor="middle">App</text>
+<rect x="60" y="230" width="240" height="70" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="180" y="258" font-size="16" font-weight="bold" fill="#0f172a" text-anchor="middle">postgresql 1.0.0</text>
+<text x="180" y="282" font-size="14" font-weight="normal" fill="#b91c1c" text-anchor="middle">kein Schalter (condition)</text>
+<rect x="400" y="80" width="300" height="250" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="550" y="110" font-size="18" font-weight="bold" fill="#0f172a" text-anchor="middle">2. build.sh</text>
+<text x="550" y="132" font-size="14" font-weight="normal" fill="#0f172a" text-anchor="middle">baut eine Kopie unter build/</text>
+<rect x="425" y="175" width="250" height="95" rx="10" fill="#fff" stroke="#d97706" stroke-width="2"/>
+<text x="550" y="205" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="middle">Schalter nachrüsten:</text>
+<text x="550" y="233" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle">condition:</text>
+<text x="550" y="255" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle">postgresql.enabled</text>
+<rect x="770" y="80" width="300" height="420" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="920" y="110" font-size="18" font-weight="bold" fill="#0f172a" text-anchor="middle">3. mein-chart (Wrapper)</text>
+<rect x="790" y="135" width="260" height="205" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="920" y="160" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">vendor-umbrella (aus build/)</text>
+<rect x="810" y="175" width="220" height="45" rx="10" fill="#fff" stroke="#64748b" stroke-width="2"/>
+<text x="920" y="203" font-size="16" font-weight="normal" fill="#0f172a" text-anchor="middle">App</text>
+<rect x="810" y="240" width="220" height="80" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="920" y="268" font-size="16" font-weight="normal" fill="#64748b" text-anchor="middle">postgresql 1.0.0</text>
+<text x="920" y="294" font-size="15" font-weight="bold" fill="#b91c1c" text-anchor="middle">enabled: false</text>
+<rect x="790" y="385" width="260" height="85" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="920" y="418" font-size="17" font-weight="bold" fill="#0f172a" text-anchor="middle">postgresql 2.0.0</text>
+<text x="920" y="445" font-size="14" font-weight="normal" fill="#0f172a" text-anchor="middle">deine eigene Abhängigkeit</text>
+<line x1="330" y1="205" x2="398" y2="205" stroke="#334155" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="700" y1="205" x2="768" y2="205" stroke="#334155" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M1030,198 H1060 V427 H1052" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="920" y="368" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="middle">App zeigt per Values auf die neue DB</text>
+<rect x="30" y="530" width="1040" height="80" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+<text x="550" y="562" font-size="16" font-weight="normal" fill="#0f172a" text-anchor="middle">Original bleibt unverändert. Bei neuer Hersteller-Version: Version anpassen, build.sh laufen lassen.</text>
+<text x="550" y="590" font-size="16" font-weight="bold" fill="#b91c1c" text-anchor="middle">Enthält die alte Datenbank Daten: vorher sichern, die neue startet leer.</text>
+</svg>
