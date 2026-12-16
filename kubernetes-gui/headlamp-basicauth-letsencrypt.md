@@ -25,6 +25,8 @@ der Passwortdialog immer wieder. Deshalb setzt Traefik nach der ersten Anmeldung
 Der Cookie-Wert `GATEWERT` wird beim Anwenden zufaellig erzeugt. Ein neues Passwort macht
 alte Cookies nicht ungueltig, dafuer Schritt 8 mit neuem Wert wiederholen.
 
+![Zugriff auf Headlamp: Basic Auth beim ersten Aufruf, danach Cookie](img/headlamp-zugriff.svg)
+
 ## Voraussetzungen
 
   * Traefik laeuft im Namespace `ingress` und hat eine oeffentliche IP
