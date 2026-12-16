@@ -13,14 +13,18 @@ Service Account -> Rolebinding/ClusterRolebinding -> ClusterRole/Role
 ## Schritte zur Analyse
 
 ```
-# wie ist das eingentlich beim ingress controller 
-# Welche ServiceAccount
+# Welcher Service Account wird vom pod verwendet 
+kubectl -n ingress describe deploy/traefik | grep "Service Account"
+# service account 
 kubectl -n ingress get sa traefik
+```
+
+
+```
 # Wurde ClusterRole und Role verwendet - ClusterRole ist Serverweit 
 helm -n ingress get manifest traefik | grep -i -A 4 kind
 # Das darf dieser Rolle 
 kubectl  get clusterrole traefik-ingress -o yaml
 # Rolle wird mit User verknüpft, dadurch darf der User das, was die Rolle darf 
 kubectl get clusterrolebinding traefik-ingress -o yaml
-
 ```
