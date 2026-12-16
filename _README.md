@@ -9,6 +9,7 @@
      * [Container vs. Virtuelle Maschine](#container-vs-virtuelle-maschine)
      * [Was ist ein Dockerfile](#was-ist-ein-dockerfile)
      * [Dockerfile - image kleinhalten](#dockerfile---image-kleinhalten)
+     * [Übung: Java REST-API mit Multi-Stage Dockerfile](#übung-java-rest-api-mit-multi-stage-dockerfile)
 
   1. Kubernetes - Überblick
      * [12-Factor-App - Design Prinzipien fuer Cloud Native Anwendungen](#12-factor-app---design-prinzipien-fuer-cloud-native-anwendungen)
@@ -63,6 +64,9 @@
   1. Kubernetes Ingress (Traefik)
      * [Install Traefik-IngressController](#install-traefik-ingresscontroller)
      * [Ingress mit traefik](#ingress-mit-traefik)
+     * [Traefik: Services und Backend-Server direkt im Pod auslesen](#traefik-services-und-backend-server-direkt-im-pod-auslesen)
+     * [Traefik: Konfiguration im Pod ansehen (Pod-IPs als Backend)](#traefik-konfiguration-im-pod-ansehen-pod-ips-als-backend)
+     * [Gateway API mit Traefik (Ergaenzung zu Ingress)](#gateway-api-mit-traefik-ergaenzung-zu-ingress)
      * [pathType ImplementationSpecific vs. Prefix bei traefik](#pathtype-implementationspecific-vs-prefix-bei-traefik)
      * [ingress mit traefik, letsencrypt und cert-manager](#ingress-mit-traefik-letsencrypt-und-cert-manager)
      * [cert-manager HTTP-01 Solver: Wo landet die well-known-Datei?](#cert-manager-http-01-solver-wo-landet-die-well-known-datei)
@@ -86,6 +90,9 @@
      * [registry mit secret auth](https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/)
      * [Kubernetes secrets mit sops (mariadb)](#kubernetes-secrets-mit-sops-mariadb)
      * [Vergleich: GitLab CI/CD vs. SOPS vs. Vault](#vergleich-gitlab-cicd-vs-sops-vs-vault)
+     * [AWS Secrets Manager + KMS an Kubernetes anbinden - ESO oder CSI Driver](#aws-secrets-manager-+-kms-an-kubernetes-anbinden---eso-oder-csi-driver)
+     * [External Secrets Operator (ESO) mit AWS Secrets Manager + KMS einrichten](#external-secrets-operator-eso-mit-aws-secrets-manager-+-kms-einrichten)
+     * [AWS CSI Provider mit AWS Secrets Manager + KMS einrichten](#aws-csi-provider-mit-aws-secrets-manager-+-kms-einrichten)
 
   1. Hashicorp Vault
      * [Architektur einfach erklaert](#architektur-einfach-erklaert)
@@ -102,6 +109,7 @@
   1. Kubernetes Praxis
      * [Befehle in pod ausführen - Übung](#befehle-in-pod-ausführen---übung)
      * [Welche Pods mit Namen gehören zu einem Service](#welche-pods-mit-namen-gehören-zu-einem-service)
+     * [Pods wirklich gleichmäßig auf Nodes verteilen (topologySpreadConstraints)](#pods-wirklich-gleichmäßig-auf-nodes-verteilen-topologyspreadconstraints)
 
   1. Security
      * [ServiceLinks nicht in env in Pod einbinden](#servicelinks-nicht-in-env-in-pod-einbinden)
@@ -116,6 +124,7 @@
      * [Installation, Upgrade, Uninstall helm-Chart exercise - simple (mariadb-cloudpirates)](#installation-upgrade-uninstall-helm-chart-exercise---simple-mariadb-cloudpirates)
      * [Installation, Upgrade, Uninstall helm-Chart exercise (wordpress-groundhog2k)](#installation-upgrade-uninstall-helm-chart-exercise-wordpress-groundhog2k)
      * [Helm Exercise with nginx](#helm-exercise-with-nginx)
+     * [Helm in Visual Studio Code](#helm-in-visual-studio-code)
      * [Helm Spickzettel](#helm-spickzettel)
     
   1. Helm Charts erstellen und analysieren
@@ -131,6 +140,7 @@
 
   1. Helm Advanced
      * [Helm Dependencies Exercise](#helm-dependencies-exercise)
+     * [Uebung: Abhaengigkeit in einem Hersteller-Chart ersetzen](#uebung-abhaengigkeit-in-einem-hersteller-chart-ersetzen)
 
   1. Helm - Fehleranalye
      * [Beispiel Cloudpirates - helm chart nginx](#beispiel-cloudpirates---helm-chart-nginx)
@@ -150,6 +160,7 @@
      * [Übung: nginx als Nicht-Root-User startet nicht - CrashLoopBackOff mit describe/logs/exec debuggen](#übung-nginx-als-nicht-root-user-startet-nicht---crashloopbackoff-mit-describelogsexec-debuggen)
      * [Übung: Pod laeuft, Anwendung kaputt - Fehler nur in den Logs sichtbar (403/502)](#übung-pod-laeuft-anwendung-kaputt---fehler-nur-in-den-logs-sichtbar-403502)
      * [Übung: CrashLoopBackOff, aber die Logs sind sauber - OOMKilled (137) und Completed (0) ueber Exit Codes finden](#übung-crashloopbackoff-aber-die-logs-sind-sauber---oomkilled-137-und-completed-0-ueber-exit-codes-finden)
+     * [Übung: Ephemeral Container startet, kann aber nicht alles - /proc/1 und --copy-to mit Kyverno (UID, runAsNonRoot)](#übung-ephemeral-container-startet-kann-aber-nicht-alles---proc1-und---copy-to-mit-kyverno-uid-runasnonroot)
 
   1. Kubernetes RBAC
      * [Kubernetes RBAC - was darf Traefik](#kubernetes-rbac---was-darf-traefik)
@@ -215,6 +226,7 @@
 
   1. Tipps & Tricks
      * [Pods bleiben im terminate-mode stehen](#pods-bleiben-im-terminate-mode-stehen)
+     * [Wie erkennt Kubernetes, dass ein Node ausgefallen ist?](#wie-erkennt-kubernetes-dass-ein-node-ausgefallen-ist)
 
   1. Datenbanken
      * [MariaDB Operator](https://github.com/mariadb-operator/mariadb-operator)
@@ -324,6 +336,7 @@
   1. Kubernetes Netzwerk 
      * [Kubernetes Netzwerke Übersicht](#kubernetes-netzwerke-übersicht)
      * [DNS - Resolution - Services](#dns---resolution---services)
+     * [Service, EndpointSlice und kube-proxy (inkl. Node-Ausfall)](#service-endpointslice-und-kube-proxy-inkl-node-ausfall)
      * [Kubernetes Firewall / Cilium Calico](#kubernetes-firewall--cilium-calico)
      * [Sammlung istio/mesh](#sammlung-istiomesh)
 
@@ -397,7 +410,6 @@
      * [Tasks Documentation - Good one !](https://kubernetes.io/docs/tasks)
     
   1. AWS
-     * [External Secrets Operator (ESO) mit AWS Secrets Manager + KMS einrichten](#external-secrets-operator-eso-mit-aws-secrets-manager-+-kms-einrichten)
      * [ESO mit AWS Secrets Manager - Secret als Volume-Mount](#eso-mit-aws-secrets-manager---secret-als-volume-mount)
  
   1. Documentation for Settings right resources/limits
@@ -511,6 +523,7 @@
   1. Kubernetes GUI 
      * [Rancher](#rancher)
      * [Kubernetes Dashboard](#kubernetes-dashboard)
+     * [Headlamp installieren (Basic Auth mit Traefik, Let's Encrypt)](#headlamp-installieren-basic-auth-mit-traefik-let's-encrypt)
 
   1. Kubernetes CI/CD (Optional) 
      * Canary Deployment (Devs/Ops) 
@@ -526,6 +539,7 @@
      * [X-Forward-Header-For setzen in Ingress](#x-forward-header-for-setzen-in-ingress)
   
   1. Übungen 
+     * [Training 23.–25.09.2026: Pad-Zusammenfassung (alle Übungen)](#training-23–25092026-pad-zusammenfassung-alle-übungen)
      * [übung Tag 3](#übung-tag-3)
      * [übung Tag 4](#übung-tag-4)
   
@@ -610,8 +624,8 @@ Container virtualisieren Betriebssystem
 ### Beispiel 
 
 ```
-FROM node:12-alpine
-RUN apk add --no-cache python2 g++ make
+FROM node:26-alpine
+RUN apk add --no-cache python3 g++ make
 WORKDIR /app
 COPY . .
 RUN yarn install --production
@@ -651,6 +665,182 @@ RUN apt-get update && \
 
  * https://codeburst.io/docker-from-scratch-2a84552470c8
 
+
+### Übung: Java REST-API mit Multi-Stage Dockerfile
+
+
+### Hintergrund
+
+Ein Multi-Stage-Build trennt das **Bauen** einer Anwendung vom **Ausfuehren**:
+
+* Stage 1 (`build`): enthaelt den vollen JDK-Compiler, uebersetzt den Java-Code
+* Stage 2: enthaelt nur ein schlankes JRE + die fertige `.class`-Datei
+
+Der Compiler, Quellcode und alle Build-Tools landen NICHT im finalen Image - das Image
+wird kleiner und hat eine kleinere Angriffsflaeche.
+
+### Schritt 1: Verbindung zum Docker-Host
+
+```
+ssh -i ~/.ssh/id_ed25519_nopass root@docker11.t3isp.de
+```
+
+### Schritt 2: Arbeitsverzeichnis anlegen
+
+```
+mkdir -p ~/java-api-<dein-name>
+cd ~/java-api-<dein-name>
+```
+
+### Schritt 3: Die REST-API (Main.java)
+
+Kein Framework, kein Maven noetig - nur der eingebaute `com.sun.net.httpserver` aus dem
+JDK. Zwei Endpunkte: `/api/health` und `/api/hello`.
+
+```
+## vi Main.java
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
+import com.sun.net.httpserver.HttpServer;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.net.InetAddress;
+import java.nio.charset.StandardCharsets;
+
+public class Main {
+
+    public static void main(String[] args) throws IOException {
+        int port = 8080;
+        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
+
+        server.createContext("/api/health", new HealthHandler());
+        server.createContext("/api/hello", new HelloHandler());
+
+        server.setExecutor(null);
+        server.start();
+        System.out.println("REST API laeuft auf Port " + port);
+    }
+
+    static class HealthHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            String json = "{\"status\":\"UP\"}";
+            sendJson(exchange, 200, json);
+        }
+    }
+
+    static class HelloHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            String host = "unknown";
+            try {
+                host = InetAddress.getLocalHost().getHostName();
+            } catch (Exception e) {
+                // ignore, bleibt "unknown"
+            }
+            String json = "{\"message\":\"Hallo von Java!\",\"host\":\"" + host + "\"}";
+            sendJson(exchange, 200, json);
+        }
+    }
+
+    static void sendJson(HttpExchange exchange, int status, String json) throws IOException {
+        byte[] body = json.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
+        exchange.sendResponseHeaders(status, body.length);
+        try (OutputStream os = exchange.getResponseBody()) {
+            os.write(body);
+        }
+    }
+}
+```
+
+### Schritt 4: Das Multi-Stage Dockerfile
+
+```
+## vi Dockerfile
+## Stage 1: Build - hier steht der komplette JDK-Compiler zur Verfuegung
+FROM eclipse-temurin:21-jdk-alpine AS build
+WORKDIR /app
+COPY Main.java .
+RUN javac Main.java
+
+## Stage 2: Runtime - nur die fertige .class-Datei + schlankes JRE
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+COPY --from=build /app/Main*.class .
+EXPOSE 8080
+CMD ["java", "Main"]
+```
+
+**Wichtig:** `javac` erzeugt fuer jede innere Klasse eine eigene `.class`-Datei
+(`Main.class`, `Main$HealthHandler.class`, `Main$HelloHandler.class`). Deshalb im
+`COPY --from=build` das Muster `Main*.class` verwenden, nicht nur `Main.class` - sonst
+startet der Container mit `NoClassDefFoundError`.
+
+### Schritt 5: Image bauen
+
+```
+docker build -t java-api-<dein-name>:1.0 .
+```
+
+### Schritt 6: Container starten
+
+Auf dem geteilten Docker-Host wuerden feste Ports (`-p 8080:8080`) zwischen den
+Teilnehmern kollidieren. Deshalb den Host-Port von Docker zufaellig vergeben lassen:
+
+```
+docker run -d --name java-api-<dein-name> -p 8080 java-api-<dein-name>:1.0
+docker port java-api-<dein-name> 8080/tcp
+```
+
+### Schritt 7: API testen
+
+Den Port aus Schritt 6 einsetzen:
+
+```
+curl http://localhost:<port>/api/health
+curl http://localhost:<port>/api/hello
+```
+
+Erwartete Ausgabe:
+
+```
+{"status":"UP"}
+{"message":"Hallo von Java!","host":"<container-id>"}
+```
+
+### Schritt 8 (optional): Groessenvergleich mit Single-Stage
+
+Zum Vergleich ein Image ohne Multi-Stage bauen (JDK + Compiler bleiben mit drin):
+
+```
+## vi Dockerfile.singlestage
+FROM eclipse-temurin:21-jdk-alpine
+WORKDIR /app
+COPY Main.java .
+RUN javac Main.java
+EXPOSE 8080
+CMD ["java", "Main"]
+```
+
+```
+docker build -f Dockerfile.singlestage -t java-api-<dein-name>-singlestage:1.0 .
+docker images java-api-<dein-name>
+docker images java-api-<dein-name>-singlestage
+```
+
+Im Test (docker11.t3isp.de, `eclipse-temurin:21-*-alpine`): Multi-Stage-Image ca. **74 MB**,
+Single-Stage-Image ca. **184 MB** - mehr als doppelt so gross, nur weil Compiler und
+Build-Werkzeuge mitgeschleppt werden.
+
+### Aufraeumen
+
+```
+docker rm -f java-api-<dein-name>
+docker rmi java-api-<dein-name>:1.0 java-api-<dein-name>-singlestage:1.0
+```
 
 ## Kubernetes - Überblick
 
@@ -858,7 +1048,7 @@ Er stellt sicher, dass Container in einem Pod ausgeführt werden.
 ### General 
 
 ```
-kubernetes itself has not convenient way of doing specific stuff like 
+kubernetes itself has no convenient way of doing specific stuff like 
 creating the kubernetes cluster.
 
 So there are other tools/distri around helping you with that.
@@ -1474,6 +1664,13 @@ kubectl get deploy --show-labels
 
 ```
 
+### Zu den nodes 
+
+```
+kubectl get nodes
+kubectl get nodes -o wide
+```
+
 
 
 ### Zu den Pods 
@@ -1582,6 +1779,13 @@ kubectl get pods
 kubectl describe pods testpod 
 ```
 
+### Aufräumen 
+
+```
+kubectl delete po testpod nginx 
+pod "nginx" deleted f
+```
+
 ### Ref:
 
   * https://kubernetes.io/docs/reference/generated/kubectl/kubectl-commands#run
@@ -1617,8 +1821,6 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: nginx-static-web
-  labels:
-    webserver: nginx
 spec:
   containers:
   - name: web
@@ -1672,7 +1874,6 @@ spec:
       tier: frontend
   template:
     metadata:
-      name: template-nginx-replica-set
       labels:
         tier: frontend
     spec:
@@ -2091,7 +2292,7 @@ spec:
 ### ConfigMap Example MariaDB
 
 
-### Schritt 1: configmap 
+### Schritt 1: deployment 
 
 ```
 cd 
@@ -2099,6 +2300,52 @@ mkdir -p manifests
 cd manifests
 mkdir cftest 
 cd cftest 
+```
+
+```
+nano 02-deploy.yml
+```
+
+
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mariadb-deployment
+spec:
+  selector:
+    matchLabels:
+      app: mariadb
+  replicas: 1 
+  template:
+    metadata:
+      labels:
+        app: mariadb
+    spec:
+      containers:
+      - name: mariadb-cont
+        image: mariadb:10.11
+```
+
+```
+kubectl apply -f .
+kubectl get pods -l app=mariadb
+```
+
+```
+POD=$(kubectl get pods -l app=mariadb -o name) 
+kubectl describe $POD
+```
+
+```
+## In dem deployment den 1. pod
+kubectl logs deploy/mariadb-deployment
+```
+
+
+### Schritt 2: configmap 
+
+```
 nano 01-configmap.yml 
 ```
 
@@ -2122,7 +2369,7 @@ kubectl get cm mariadb-configmap -o yaml
 ```
 
 
-### Schritt 2: Deployment 
+### Schritt 3: Deployment (anpassen) 
 ```
 nano 02-deploy.yml
 ```
@@ -2164,7 +2411,7 @@ env | grep TEST
 exit
 ```
 
-### Schritt 3: Service for mariadb 
+### Schritt 4: Service for mariadb 
 
 ```
 nano 03-service.yml 
@@ -2188,7 +2435,7 @@ spec:
 kubectl apply -f 03-service.yml 
 ```
 
-### Schritt 4: client aufsetzen 
+### Schritt 5: client aufsetzen 
 
 ```
 nano 04-client.yml 
@@ -2230,7 +2477,7 @@ kubectl exec -it deploy/mariadb-client -- bash
 apt update; apt install -y mariadb-client iputils-ping
 ```
 
-### Schritt 5: mysql-zugang von aussen erstellen 
+### Schritt 6: mysql-zugang von aussen erstellen 
 
 ```
 kubectl exec -it deploy/mariadb-deployment -- bash
@@ -2247,14 +2494,14 @@ grant all on *.* to ext@'%';
 
 ```
 
-### Schritt 6: mysql von client aus testen 
+### Schritt 7: mysql von client aus testen 
 
 ```
 kubectl exec -it deploy/mariadb-client -- bash
 ```
 
 ```
-mysql -uext -p$MARIADB_ROOT_PASSWORD -h mariadb
+mysql -uext -p$MARIADB_ROOT_PASSWORD -h mariadb --ssl=FALSE 
 ```
 
 ```
@@ -2559,7 +2806,7 @@ nano 02-external-endpoint.yml
 ```
 helm repo add traefik https://traefik.github.io/charts
 
-helm upgrade -n ingress --install traefik traefik/traefik --version 40.3.0 --create-namespace --skip-crds --reset-values
+helm upgrade -n ingress --install traefik traefik/traefik --version 43.3.0 --create-namespace --skip-crds --reset-values
 
 kubectl -n ingress get pods
 kubectl -n ingress get svc
@@ -2716,7 +2963,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-  - host: "<euername>.appv2.do.t3isp.de"
+  - host: "<euername>.app.do.t3isp.de"
     http:
       paths:
         - path: /apple
@@ -2864,7 +3111,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-  - host: "<euername>.appv2.do.t3isp.de"
+  - host: "<euername>.app.do.t3isp.de"
     http:
       paths:
         - path: /apple
@@ -2899,15 +3146,579 @@ kubectl describe ingress example-ingress
 ```
 ## Im Browser auf:
 ## hier euer Name 
-http://jochen.appv2.do.t3isp.de/apple
-http://jochen.appv2.do.t3isp.de/apple/
-http://jochen.appv2.do.t3isp.de/apple/foo 
-http://jochen.appv2.do.t3isp.de/banana
+http://jochen.app.do.t3isp.de/apple
+http://jochen.app.do.t3isp.de/apple/
+http://jochen.app.do.t3isp.de/apple/foo 
+http://jochen.app.do.t3isp.de/banana
 ## geht nicht 
-http://jochen.appv2.do.t3isp.de/banana/nix
+http://jochen.app.do.t3isp.de/banana/nix
 ```
 
 
+
+### Traefik: Services und Backend-Server direkt im Pod auslesen
+
+
+Baut auf [Ingress mit traefik](04-ingress-traefik-with-hostnames-deployment.md) auf
+(`apple-service`, `banana-service` und `example-ingress` müssen laufen).
+
+Getestet am 2026-11-25 auf dem KV-Trainingscluster (Traefik v3.7.4, Chart 40.3.0).
+
+### Idee
+
+Traefik liest Ingress, Services und EndpointSlices aus der Kubernetes-API und baut daraus
+intern seine eigene Sicht: **Router** (Host/Pfad) -> **Service** -> **Server** (Pod-IP:Port).
+Diese Sicht fragen wir direkt im Traefik-Pod über die Traefik-API ab. Traefik leitet also
+**nicht** an die ClusterIP des Kubernetes-Service weiter, sondern direkt an die Pod-IPs.
+
+### Step 1: Traefik-API intern im Pod freischalten
+
+**Warum nicht `--api.insecure=true`?** Das wäre die Abkürzung: Traefik hängt die API dann selbst an
+den Entrypoint `traefik`. Dafür müsste man aber die Traefik-Installation ändern (Helm-Upgrade,
+Neustart des Pods). Auf einem geteilten Cluster wollen wir das nicht. Die API (`api@internal`) ist
+immer eingebaut, es fehlt nur ein Router, der darauf zeigt. Den legen wir selbst an.
+
+Per Default antwortet `/api` auf Port 8080 mit 404, weil kein Router darauf zeigt. Wir legen
+einen IngressRoute auf den internen Service `api@internal` an. Der Entrypoint `traefik`
+(Port 8080) ist nur im Pod erreichbar, nicht von außen. Traefik selbst wird nicht verändert.
+
+```
+nano traefik-api.yml
+```
+
+```
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: traefik-api-intern
+spec:
+  entryPoints:
+    - traefik
+  routes:
+    - match: PathPrefix(`/api`)
+      kind: Rule
+      services:
+        - name: api@internal
+          kind: TraefikService
+```
+
+```
+kubectl apply -f traefik-api.yml
+```
+
+### Step 2: Im Traefik-Pod abfragen
+
+Das Traefik-Image enthält `sh` und `wget` (BusyBox), aber kein `curl` und kein `jq`.
+
+```
+TPOD=$(kubectl -n ingress get pods -o name | grep traefik | head -1)
+echo $TPOD
+
+## Alle Services, schön formatiert (jq läuft lokal, nicht im Pod)
+kubectl -n ingress exec $TPOD -- wget -qO- http://localhost:8080/api/http/services | jq
+```
+
+Auf einem geteilten Cluster stehen hier die Services aller Teilnehmer. Der Name ist
+`<namespace>-<service>-<port>@kubernetes`. Deshalb filtern wir auf den eigenen Namespace:
+
+```
+NS=$(kubectl config view --minify -o jsonpath='{.contexts[0].context.namespace}')
+kubectl -n ingress exec $TPOD -- wget -qO- http://localhost:8080/api/http/services \
+  | jq --arg ns "$NS" '.[] | select(.name | startswith($ns + "-")) | {name, servers: .loadBalancer.servers, status: .serverStatus}'
+```
+
+Erwartet (IPs sind Beispiele):
+
+```
+{
+  "name": "<euer-namespace>-apple-service-80@kubernetes",
+  "servers": [ { "url": "http://10.114.0.20:5678" } ],
+  "status": { "http://10.114.0.20:5678": "UP" }
+}
+```
+
+Welcher Router (Host/Pfad) zeigt auf welchen Service?
+
+```
+kubectl -n ingress exec $TPOD -- wget -qO- http://localhost:8080/api/http/routers \
+  | jq --arg ns "$NS" '.[] | select(.name | startswith($ns + "-")) | {name, rule, service}'
+```
+
+### Step 3: Mit Kubernetes vergleichen
+
+```
+kubectl get pods -o wide -l app=apple
+kubectl get endpointslices -l kubernetes.io/service-name=apple-service
+```
+
+Die Server-URLs aus Traefik sind die Pod-IPs mit dem `targetPort` (5678), nicht der
+Service-Port 80.
+
+### Step 4: Skalieren und beobachten
+
+```
+kubectl scale deploy apple-app --replicas=3
+kubectl get pods -o wide -l app=apple
+```
+
+Den Befehl aus Step 2 wiederholen: Es erscheinen jetzt 3 Server.
+
+```
+kubectl scale deploy apple-app --replicas=1
+```
+
+### Hinweis: IngressRoute dringelassen
+
+Der IngressRoute `traefik-api-intern` kann im Cluster bleiben. Er öffnet nur den internen Entrypoint
+`traefik` (Port 8080), der von außen nicht erreichbar ist. Wer ihn doch entfernen will:
+
+```
+kubectl delete -f traefik-api.yml
+```
+
+### Traefik: Konfiguration im Pod ansehen (Pod-IPs als Backend)
+
+
+### Hintergrund
+
+Traefik hat keine Konfigurationsdatei, in der die Ingress-Regeln stehen. Der Kubernetes-Provider
+liest Ingress, Service und EndpointSlice aus der API und baut daraus **dynamisch** die Routing-Tabelle
+im Speicher. Als Backend traegt Traefik **direkt die Pod-IPs** ein (nicht die ClusterIP des Services).
+
+Diese Uebung ergaenzt `04-ingress-traefik-with-hostnames-deployment.md`. Vorausgesetzt sind
+`apple-app`, `banana-app`, die beiden Services und das Ingress `example-ingress` aus dieser Uebung.
+
+```
+Ingress -> Router        (Host/Path-Regel)
+Service -> Service       (Backend-Gruppe)
+Pods    -> Server        (eine Pod-IP:Port pro Eintrag)
+```
+
+### Schritt 1: Pod-IPs der Anwendung notieren
+
+```
+kubectl get pods -o wide
+kubectl get endpointslices
+```
+
+```
+## Notiere dir die IPs von apple-app und banana-app (Spalte IP)
+```
+
+### Schritt 2: Traefik-Pod finden
+
+```
+kubectl -n ingress get pods
+```
+
+```
+## Name des Pods in eine Variable
+TPOD=$(kubectl -n ingress get pods -o name | grep traefik | head -1)
+echo $TPOD
+```
+
+### Schritt 3: Startparameter ansehen (das ist die "statische" Config)
+
+```
+kubectl -n ingress describe $TPOD | grep -A 25 "Args:"
+```
+
+```
+## Hier siehst du z.B.:
+## --providers.kubernetesingress
+## --providers.kubernetescrd
+## --entryPoints.web.address=:8000/tcp
+## --entryPoints.traefik.address=:8080/tcp
+## --api.dashboard=true
+```
+
+Hier steht **nicht**, welche Pods Backend sind. Das ist die dynamische Konfiguration.
+
+### Schritt 4: Dynamische Konfiguration ueber die API im Pod abfragen
+
+Traefik stellt seine aktuelle Konfiguration ueber die API auf dem Entrypoint `traefik` (Port 8080) bereit.
+
+Variante A: direkt im Pod (Traefik-Image ist Alpine-basiert und hat `wget`)
+
+```
+kubectl -n ingress exec $TPOD -- wget -qO- http://localhost:8080/api/http/services
+```
+
+Variante B: per Port-Forward vom Client aus
+
+```
+## Terminal 1
+kubectl -n ingress port-forward $TPOD 8080:8080
+```
+
+```
+## Terminal 2
+curl -s http://localhost:8080/api/http/services
+```
+
+### Schritt 5: Nur unsere Services und deren Server (= Pod-IPs) anzeigen
+
+```
+## mit jq (falls installiert)
+kubectl -n ingress exec $TPOD -- wget -qO- http://localhost:8080/api/http/services \
+  | jq '.[] | select(.name | test("apple|banana")) | {name, serverStatus}'
+```
+
+```
+## ohne jq
+kubectl -n ingress exec $TPOD -- wget -qO- http://localhost:8080/api/http/services | grep -o '"http://[0-9.]*:[0-9]*"'
+```
+
+```
+## Erwartet (Beispiel, deine IPs sehen anders aus):
+## "name": "<namespace>-apple-service-80@kubernetes"
+## "serverStatus": { "http://10.244.1.23:5678": "UP" }
+##
+## -> Das sind die Pod-IPs aus Schritt 1, mit targetPort 5678 (nicht Port 80 des Service)
+```
+
+### Schritt 6: Router ansehen (Host/Path-Regeln aus dem Ingress)
+
+```
+kubectl -n ingress exec $TPOD -- wget -qO- http://localhost:8080/api/http/routers | grep -o '"rule":"[^"]*"'
+```
+
+```
+## Erwartet z.B.:
+## "rule":"Host(`<euername>.appv2.do.t3isp.de`) && PathPrefix(`/apple`)"
+## "rule":"Host(`<euername>.appv2.do.t3isp.de`) && Path(`/banana`)"
+```
+
+### Schritt 7: Beweis, dass die Konfiguration dynamisch folgt
+
+```
+## Terminal 1: Server-Liste beobachten
+watch -n 1 "kubectl -n ingress exec $TPOD -- wget -qO- http://localhost:8080/api/http/services | grep -o 'http://[0-9.]*:5678'"
+```
+
+```
+## Terminal 2: apple auf 3 Replicas skalieren
+kubectl scale deployment apple-app --replicas=3
+kubectl get pods -o wide
+```
+
+```
+## In Terminal 1 erscheinen die neuen Pod-IPs nach wenigen Sekunden.
+## Wieder runter:
+kubectl scale deployment apple-app --replicas=1
+```
+
+```
+## Einen Pod loeschen -> Deployment erzeugt neuen Pod mit NEUER IP,
+## Traefik tauscht den Eintrag automatisch aus
+kubectl delete pod -l app=banana
+kubectl get pods -o wide
+```
+
+### Schritt 8: Dashboard (optional)
+
+```
+kubectl -n ingress port-forward $TPOD 8080:8080
+## Browser: http://localhost:8080/dashboard/   (Slash am Ende nicht vergessen)
+## HTTP -> Services -> <namespace>-apple-service-80@kubernetes -> Servers
+```
+
+### Zusammenfassung
+
+| Frage | Antwort |
+|-------|---------|
+| Wo steht die Ingress-Konfiguration? | Nicht in einer Datei, sondern im Speicher von Traefik |
+| Wie sehe ich sie? | API auf Port 8080 im Traefik-Pod (`/api/http/routers`, `/api/http/services`) |
+| Was steht als Backend drin? | Pod-IP:targetPort (aus dem EndpointSlice), nicht die ClusterIP |
+| Was passiert bei Pod-Neustart? | Traefik uebernimmt die neue Pod-IP automatisch |
+
+### Hinweis
+
+Die API (Port 8080) ist nur im Cluster erreichbar. Nicht per Ingress oder `api.insecure` ins Internet stellen.
+
+### Gateway API mit Traefik (Ergaenzung zu Ingress)
+
+
+### Hintergrund
+
+![Gateway API mit Traefik: Weg eines Requests](/images/gateway-api-traefik.svg)
+
+Die Gateway API ist der Nachfolger von Ingress. Statt einer Ressource gibt es drei, mit getrennten Rollen:
+
+| Ressource | Pflegt | Aufgabe |
+|-----------|--------|---------|
+| GatewayClass | Infrastruktur | welcher Controller (hier: Traefik) |
+| Gateway | Trainer | Listener: Port, Protokoll, welche Namespaces anhaengen duerfen |
+| HTTPRoute | Teilnehmer | Hostnamen, Pfade, Backends, Gewichtung |
+
+Gut zu wissen:
+
+* **Ein Traefik fuer beides:** Derselbe Pod bedient Ingress und Gateway API, mit derselben LoadBalancer-IP.
+  Getrennt werden die Uebungen nur ueber die Domain: Ingress `*.appv2.do.t3isp.de`, Gateway API `*.app-gw.do.t3isp.de`.
+* **Gateway = nur Konfiguration:** Bei Traefik startet ein Gateway keinen eigenen Pod. Traefik liest die Gateways und
+  Routen und oeffnet die passenden Listener.
+* **Mehr Standard:** Header-Match, Gewichtung (Canary) und Redirects gehoeren zur API, keine controller-spezifischen Annotations.
+
+Das Gateway `shared-gateway` hat der Trainer schon angelegt, siehe
+[Trainer-Vorbereitung](05a-gateway-api-traefik-trainer-setup.md). Ihr braucht nur eine HTTPRoute.
+
+### Schritt 1: Vorbereitung
+
+Traegt zuerst euren Namen als Variable ein (klein, ohne Leerzeichen und Umlaute). Alle weiteren Befehle
+verwenden diese Variable und koennen 1:1 kopiert werden.
+
+```
+NAME=josef
+```
+
+Wichtig: Die Variable gilt nur in dieser Terminal-Sitzung. Bei einem neuen Terminal bitte erneut setzen.
+
+```
+cd
+mkdir -p manifests
+cd manifests
+mkdir -p gateway
+cd gateway
+kubectl create namespace gateway-$NAME
+```
+
+### Schritt 2: Anwendungen und Services
+
+```
+cat > 01-apple.yml <<EOF
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apple-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: apple
+  template:
+    metadata:
+      labels:
+        app: apple
+    spec:
+      containers:
+        - name: web
+          image: hashicorp/http-echo
+          args:
+            - "-text=apple-$NAME"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: apple-service
+spec:
+  selector:
+    app: apple
+  ports:
+    - port: 80
+      targetPort: 5678
+EOF
+```
+
+```
+cat > 02-banana.yml <<EOF
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: banana-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: banana
+  template:
+    metadata:
+      labels:
+        app: banana
+    spec:
+      containers:
+        - name: web
+          image: hashicorp/http-echo
+          args:
+            - "-text=banana-$NAME"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: banana-service
+spec:
+  selector:
+    app: banana
+  ports:
+    - port: 80
+      targetPort: 5678
+EOF
+```
+
+```
+kubectl apply -f . -n gateway-$NAME
+kubectl get pods,svc -n gateway-$NAME
+```
+
+Kurz warten, bis beide Pods `Running` sind, sonst kommt bei den ersten Requests `no available server`.
+
+### Schritt 3: HTTPRoute mit Pfaden
+
+```
+cat > 03-httproute.yml <<EOF
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: example-route
+spec:
+  parentRefs:
+    - name: shared-gateway
+      namespace: ingress
+  hostnames:
+    - "$NAME.app-gw.do.t3isp.de"
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /apple
+      backendRefs:
+        - name: apple-service
+          port: 80
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /banana
+      backendRefs:
+        - name: banana-service
+          port: 80
+EOF
+```
+
+```
+kubectl apply -f . -n gateway-$NAME
+kubectl get httproute -n gateway-$NAME
+kubectl describe httproute example-route -n gateway-$NAME
+```
+
+In `describe` unter `Status > Parents` muessen die Conditions `Accepted` und `ResolvedRefs` auf `True` stehen.
+
+### Schritt 4: Testen
+
+```
+curl http://$NAME.app-gw.do.t3isp.de/apple
+curl http://$NAME.app-gw.do.t3isp.de/banana
+curl http://$NAME.app-gw.do.t3isp.de/apple/foo
+```
+
+### Schritt 5: Header-Match
+
+Nur wenn der Header `X-Version: 2` gesetzt ist, soll banana antworten, sonst apple.
+Wir ueberschreiben dazu die Datei `03-httproute.yml` komplett.
+
+```
+cat > 03-httproute.yml <<EOF
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: example-route
+spec:
+  parentRefs:
+    - name: shared-gateway
+      namespace: ingress
+  hostnames:
+    - "$NAME.app-gw.do.t3isp.de"
+  rules:
+    - matches:
+        - headers:
+            - name: X-Version
+              value: "2"
+      backendRefs:
+        - name: banana-service
+          port: 80
+    - backendRefs:
+        - name: apple-service
+          port: 80
+EOF
+```
+
+```
+kubectl apply -f . -n gateway-$NAME
+curl http://$NAME.app-gw.do.t3isp.de/
+curl -H "X-Version: 2" http://$NAME.app-gw.do.t3isp.de/
+```
+
+Hinweis: Direkt nach dem `apply` kann der erste Request kurz `404 page not found` liefern, bis Traefik die Route
+uebernommen hat. Dann einfach nach 2-3 Sekunden wiederholen.
+
+### Schritt 6: Traffic-Splitting (Canary) per Gewichtung
+
+Das geht mit Ingress nur ueber controller-spezifische Annotations, mit der Gateway API ist es Standard.
+Wieder wird die Datei komplett ueberschrieben.
+
+```
+cat > 03-httproute.yml <<EOF
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: example-route
+spec:
+  parentRefs:
+    - name: shared-gateway
+      namespace: ingress
+  hostnames:
+    - "$NAME.app-gw.do.t3isp.de"
+  rules:
+    - backendRefs:
+        - name: apple-service
+          port: 80
+          weight: 80
+        - name: banana-service
+          port: 80
+          weight: 20
+EOF
+```
+
+```
+kubectl apply -f . -n gateway-$NAME
+for i in $(seq 1 20); do curl -s http://$NAME.app-gw.do.t3isp.de/; done | sort | uniq -c
+```
+
+Erwartet: ca. 80 % apple, 20 % banana (bei 20 Requests nur grob).
+
+### Schritt 7: Fehlersuche (Route wird nicht angenommen)
+
+```
+kubectl describe httproute example-route -n gateway-$NAME
+```
+
+Typische Ursachen:
+
+| Symptom | Ursache |
+|---------|---------|
+| `Accepted: False, NotAllowedByListeners` | Gateway erlaubt den Namespace nicht (`allowedRoutes`) |
+| `ResolvedRefs: False, BackendNotFound` | Service-Name oder Port falsch, Request liefert `500` |
+| `404 page not found` von Traefik, Status trotzdem `Accepted: True` | `parentRefs` zeigt auf ein nicht existierendes Gateway (Traefik meldet das nicht, die Route wird einfach ignoriert) oder der Hostname im Request passt nicht zu `hostnames` |
+| `no available server` | Pods noch nicht bereit |
+
+### Ingress vs. Gateway API
+
+| Ingress | Gateway API |
+|---------|-------------|
+| `Ingress` (eine Ressource) | `GatewayClass` + `Gateway` + `HTTPRoute` |
+| `ingressClassName: traefik` | `parentRefs` -> Gateway |
+| `host` + `paths` | `hostnames` + `matches` |
+| Gewichtung/Header nur per Annotation | `weight`, `headers` im Standard |
+| nur HTTP(S) | zusaetzlich TCPRoute, GRPCRoute, TLSRoute |
+
+### Aufraeumen
+
+```
+kubectl delete namespace gateway-$NAME
+```
+
+### Referenz
+
+  * https://gateway-api.sigs.k8s.io/
+  * https://doc.traefik.io/traefik/reference/routing-configuration/kubernetes/gateway-api/
 
 ### pathType ImplementationSpecific vs. Prefix bei traefik
 
@@ -4297,7 +5108,7 @@ bevor es an die Details (Secret-Typen, Sealed Secrets, SOPS, Vault) geht.
 
 ### 1. Die vier Grundwege
 
-![Wege für Credentials in einen Container](img/01-credential-wege.svg)
+![Wege für Credentials in einen Container](kubernetes/secrets/img/01-credential-wege.svg)
 
 | Weg | Beispiel | Wann sinnvoll |
 |---|---|---|
@@ -4314,7 +5125,7 @@ siehe [Übung: ENV-Variablen aus Secrets](uebung-secrets.md).
 ENV-Variablen sind bequem, aber sie "kleben" am Prozess: jeder Sub-Prozess erbt sie,
 und sie sind leicht auslesbar. Ein Secret als Volume-Mount ist die etwas sicherere Wahl.
 
-![ENV-Variable vs. Volume Mount](img/02-env-vs-volume.svg)
+![ENV-Variable vs. Volume Mount](kubernetes/secrets/img/02-env-vs-volume.svg)
 
 ### 3. Und wo kommt das Secret-Objekt selbst her?
 
@@ -4326,33 +5137,7 @@ gibt. Wie dieses sicher **erzeugt und verwaltet** wird, ist eine eigene Frage:
 - [SOPS + Age/KMS](#kubernetes-secrets-mit-sops-mariadb) — Secret-Datei lokal/CI entschlüsseln, dann `kubectl apply`
 - [HashiCorp Vault](#uebersicht-vault-in-kubernetes) — zentrales Secret-Management, Injection direkt in den Pod (ganz ohne natives `Secret`-Objekt möglich)
 - [Vergleich der Ansätze](secret-management-vergleich.md) — GitLab CI/CD vs. SOPS vs. Vault
-- **AWS Secrets Manager + KMS** — siehe Schaubild unten
-
-### 4. AWS Secrets Manager + KMS an Kubernetes anbinden
-
-Wenn die Secrets bereits in AWS Secrets Manager liegen (dort per KMS verschlüsselt),
-ist der gängige Weg der **External Secrets Operator (ESO)**: er läuft im Cluster, holt
-sich über eine eng begrenzte IAM-Rolle (IRSA) periodisch den aktuellen Wert aus Secrets
-Manager und legt daraus ein ganz normales Kubernetes-`Secret` an — das dann wie in
-Abschnitt 1 per `env`/`envFrom`/Volume genutzt wird.
-
-![AWS Secrets Manager + KMS via External Secrets Operator](img/03-aws-secrets-manager-eso.svg)
-
-**Warum ESO die bevorzugte Wahl ist:**
-
-| Kriterium | External Secrets Operator (ESO) | AWS Secrets Store CSI Driver |
-|---|---|---|
-| Verbreitung / Doku | Sehr weit verbreitet, viele Backends (nicht nur AWS) | AWS-spezifisch, weniger verbreitet |
-| GitOps-fähig | Ja — Manifest referenziert nur die ARN | Ja — ähnliches Prinzip |
-| Erzeugt natives `Secret`-Objekt | Ja → funktioniert mit `env`/`envFrom` | Optional (Sync-Feature), Standard ist reiner Volume-Mount |
-| Ohne persistentes `Secret`-Objekt | Nein, per Design | Ja — etwas kleinere Angriffsfläche |
-
-Für die meisten Fälle (v.a. wenn ENV-Variablen gebraucht werden) ist ESO der pragmatischste
-Weg. Nur wenn bewusst **kein** Kubernetes-`Secret`-Objekt im Cluster persistiert werden soll,
-lohnt sich der CSI Driver.
-
-Konkretes Setup Schritt für Schritt (Helm-Installation, IAM-Rolle, `SecretStore`,
-`ExternalSecret`): [External Secrets Operator mit AWS Secrets Manager + KMS einrichten](#external-secrets-operator-eso-mit-aws-secrets-manager-+-kms-einrichten).
+- [AWS Secrets Manager + KMS](#aws-secrets-manager-+-kms-an-kubernetes-anbinden---eso-oder-csi-driver) — ESO oder CSI Driver
 
 ### Kurz zusammengefasst
 
@@ -5014,6 +5799,711 @@ GitLab CI/CD Variable:  SOPS_AGE_KEY  (masked + protected)
 3. In welchem Szenario würdet ihr Vault trotz der hohen Komplexität einsetzen?
 4. Was ist der Unterschied zwischen einem statischen und einem dynamischen Secret?
 
+### AWS Secrets Manager + KMS an Kubernetes anbinden - ESO oder CSI Driver
+
+
+Wenn die Secrets bereits in AWS Secrets Manager liegen (dort per KMS verschlüsselt),
+ist der gängige Weg der **External Secrets Operator (ESO)**: er läuft im Cluster, holt
+sich über eine eng begrenzte IAM-Rolle (IRSA) periodisch den aktuellen Wert aus Secrets
+Manager und legt daraus ein ganz normales Kubernetes-`Secret` an — das dann wie jedes andere Secret per
+`env`/`envFrom`/Volume genutzt wird ([Überblick](#credentials-in-kubernetes-verwenden---welche-moeglichkeiten-gibt-es)).
+
+![AWS Secrets Manager + KMS via External Secrets Operator](aws/img/03-aws-secrets-manager-eso.svg)
+
+**Warum ESO die bevorzugte Wahl ist:**
+
+| Kriterium | External Secrets Operator (ESO) | AWS Secrets Store CSI Driver |
+|---|---|---|
+| Verbreitung / Doku | Sehr weit verbreitet, viele Backends (nicht nur AWS) | AWS-spezifisch, weniger verbreitet |
+| GitOps-fähig | Ja — Manifest referenziert nur die ARN | Ja — ähnliches Prinzip |
+| Erzeugt natives `Secret`-Objekt | Ja → funktioniert mit `env`/`envFrom` | Optional (Sync-Feature), Standard ist reiner Volume-Mount |
+| Ohne persistentes `Secret`-Objekt | Nein, per Design | Ja — etwas kleinere Angriffsfläche |
+
+Für die meisten Fälle (v.a. wenn ENV-Variablen gebraucht werden) ist ESO der pragmatischste
+Weg. Nur wenn bewusst **kein** Kubernetes-`Secret`-Objekt im Cluster persistiert werden soll,
+lohnt sich der CSI Driver.
+
+### Wer darf was lesen?
+
+**Bei ESO** authentifiziert sich nicht der App-Pod bei AWS, sondern ESO selbst. Der Pod bindet
+nur das fertige Kubernetes-`Secret` ein. Die Trennung muss deshalb so aufgebaut werden:
+
+| Ebene | Was sie begrenzt |
+|---|---|
+| Namespace | Ein Pod kann nur Secrets aus seinem eigenen Namespace einbinden |
+| RBAC / Admission Policy | Wer im Namespace Pods anlegen darf, kommt an **alle** Secrets darin |
+| `SecretStore` pro Namespace | Jedes Team nutzt eine eigene AWS-Identität |
+| IAM-Policy | Diese Identität darf nur z.B. `team-a/*` lesen |
+
+![ESO: Trennung pro Team über SecretStore und IAM-Policy](aws/img/04-eso-trennung-namespace.svg)
+
+Ein gemeinsamer `ClusterSecretStore` mit weiten Rechten trennt nichts: Wer ein `ExternalSecret`
+anlegen darf, kann alles anfordern, was die Identität hinter dem Store lesen darf.
+
+IRSA gibt es auf EKS ohne Zusatzaufwand. Außerhalb von AWS nutzt man in der Regel statische
+Access Keys, die als Kubernetes-`Secret` im Cluster liegen.
+
+**Beim CSI Driver** (AWS Secrets and Configuration Provider, ASCP) zählt die Identität des
+App-Pods: Sein ServiceAccount wird per IRSA oder EKS Pod Identity einer IAM-Rolle zugeordnet.
+So entscheidet AWS pro Pod, was gelesen werden darf. ASCP setzt laut AWS EKS voraus.
+
+![CSI Driver mit ASCP: AWS entscheidet pro Pod](aws/img/05-csi-driver-ascp.svg)
+
+### Schritt für Schritt
+
+- [External Secrets Operator (ESO) einrichten](/aws/eso-secrets-manager-setup.md)
+- [AWS CSI Provider einrichten](#aws-csi-provider-mit-aws-secrets-manager-+-kms-einrichten)
+
+### External Secrets Operator (ESO) mit AWS Secrets Manager + KMS einrichten
+
+
+### Hintergrund
+
+Secrets liegen zentral in **AWS Secrets Manager** (dort automatisch durch **AWS KMS**
+verschlüsselt). Der **External Secrets Operator (ESO)**
+läuft als Controller im Cluster, holt sich die aktuellen Werte über eine eng begrenzte
+IAM-Rolle und legt daraus ein ganz normales Kubernetes-`Secret` an.
+
+![Setup-Ablauf ESO + AWS Secrets Manager](aws/img/04-eso-setup-ablauf.svg)
+
+Die im Git-Manifest sichtbaren Ressourcen (`SecretStore`, `ExternalSecret`) enthalten
+**nie** den Secret-Wert selbst — nur den Namen/ARN des AWS-Secrets.
+
+---
+
+### 1. AWS-Seite (einmalig, i.d.R. vom Cluster-Admin)
+
+**Policy** = was darf gelesen werden, **Rolle** = wer darf das.
+
+> **ℹ️ Was ist IRSA?** *IAM Roles for Service Accounts*: Ein Kubernetes-ServiceAccount bekommt
+> eine AWS-IAM-Rolle, ohne dass ein Access Key im Cluster liegt. Der Cluster stellt dem
+> ServiceAccount ein kurzlebiges, signiertes Token (JWT) aus. AWS STS prüft es über den in IAM
+> hinterlegten OIDC-Provider des Clusters und gibt dafür temporäre Credentials für die Rolle zurück.
+
+#### 1.1 Secret anlegen
+
+```
+aws secretsmanager create-secret \
+  --name prod/db-credentials \
+  --secret-string '{"username":"app","password":"s3cr3t"}'
+```
+
+#### 1.2 IAM Policy: nur dieses eine Secret
+
+AWS hängt an die ARN 6 Zufallszeichen an, deshalb das `-*` am Ende.
+
+```
+## vi 01-eso-iam-policy.json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["secretsmanager:GetSecretValue"],
+      "Resource": "arn:aws:secretsmanager:eu-central-1:123456789012:secret:prod/db-credentials-*"
+    }
+  ]
+}
+```
+
+```
+aws iam create-policy \
+  --policy-name eso-prod-db-credentials \
+  --policy-document file://01-eso-iam-policy.json
+```
+
+#### 1.3 IAM-Rolle für IRSA
+
+> **ℹ️ Wozu der OIDC-Provider?** Damit kann AWS prüfen, ob ein Token wirklich aus diesem Cluster
+> stammt. Der Cluster signiert das ServiceAccount-Token mit seinem privaten Schlüssel und
+> veröffentlicht die öffentlichen Schlüssel unter seiner Issuer-URL. In IAM steht: "Tokens von
+> dieser URL akzeptieren". Rechte vergibt der Provider keine, das tun Trust Policy und IAM-Policy.
+
+Einmalig pro Cluster eintragen:
+
+```
+eksctl utils associate-iam-oidc-provider \
+  --cluster my-cluster --region eu-central-1 --approve
+```
+
+Die `Condition` legt fest, **welcher** ServiceAccount die Rolle nutzen darf. Namespace und
+Name müssen zu Schritt 2.2 passen.
+
+```
+## vi 02-eso-trust-policy.json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::123456789012:oidc-provider/oidc.eks.eu-central-1.amazonaws.com/id/EXAMPLE1234"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "oidc.eks.eu-central-1.amazonaws.com/id/EXAMPLE1234:sub": "system:serviceaccount:external-secrets:eso-aws-sa"
+        }
+      }
+    }
+  ]
+}
+```
+
+```
+aws iam create-role \
+  --role-name eso-prod-db-credentials \
+  --assume-role-policy-document file://02-eso-trust-policy.json
+
+aws iam attach-role-policy \
+  --role-name eso-prod-db-credentials \
+  --policy-arn arn:aws:iam::123456789012:policy/eso-prod-db-credentials
+```
+
+Eine Rolle gilt pro ServiceAccount, nicht pro Pod. Eigene Rollen je Team zeigt
+[Abschnitt 4](#4-mehrere-namespaces-jedes-team-sieht-nur-seine-secrets).
+
+---
+
+### 2. Kubernetes-Seite
+
+#### 2.1 External Secrets Operator per Helm installieren
+
+```
+helm repo add external-secrets https://charts.external-secrets.io
+helm repo update
+
+helm install external-secrets external-secrets/external-secrets \
+  --namespace external-secrets \
+  --create-namespace \
+  --wait
+```
+
+Das installiert den Operator **und** die CRDs `SecretStore`, `ClusterSecretStore` und
+`ExternalSecret` (`apiVersion: external-secrets.io/v1`).
+
+#### 2.2 ServiceAccount mit IRSA-Annotation
+
+```
+## vi 03-eso-serviceaccount.yml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: eso-aws-sa
+  namespace: external-secrets
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eso-prod-db-credentials
+```
+
+```
+kubectl apply -f 03-eso-serviceaccount.yml
+```
+
+#### 2.3 SecretStore — Verbindung zu AWS Secrets Manager
+
+```
+## vi 04-eso-secretstore.yml
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: aws-secretsmanager
+  namespace: external-secrets
+spec:
+  provider:
+    aws:
+      service: SecretsManager
+      region: eu-central-1
+      auth:
+        jwt:
+          serviceAccountRef:
+            name: eso-aws-sa
+```
+
+```
+kubectl apply -f 04-eso-secretstore.yml
+kubectl get secretstore -n external-secrets
+```
+
+#### 2.4 ExternalSecret — welches Secret, wie oft, wohin
+
+```
+## vi 05-eso-externalsecret.yml
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: db-credentials
+  namespace: external-secrets
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: aws-secretsmanager
+    kind: SecretStore
+  target:
+    name: db-credentials
+    creationPolicy: Owner
+  data:
+    - secretKey: DB_USERNAME
+      remoteRef:
+        key: prod/db-credentials
+        property: username
+    - secretKey: DB_PASSWORD
+      remoteRef:
+        key: prod/db-credentials
+        property: password
+```
+
+```
+kubectl apply -f 05-eso-externalsecret.yml
+kubectl get externalsecret -n external-secrets
+kubectl get secret db-credentials -n external-secrets -o yaml
+```
+
+#### Was passiert dabei genau? (Laufzeit-Ablauf)
+
+Der `kubectl apply` oben stößt im Hintergrund mehrere Schritte an, bis das
+Kubernetes-`Secret` tatsächlich existiert:
+
+![Ablauf ExternalSecret bis Kubernetes Secret](aws/img/06-externalsecret-laufzeit-ablauf.svg)
+
+Kurz gesagt: ESO merkt sich nichts dauerhaft selbst — bei jedem `refreshInterval`
+holt es sich den Wert frisch aus AWS und gleicht das Kubernetes-`Secret` ab.
+
+---
+
+### 3. Im Pod nutzen (env / envFrom)
+
+Ab hier ist es ein ganz normales Kubernetes-`Secret` — die Wege aus der
+[Credentials-Übersicht](#credentials-in-kubernetes-verwenden---welche-moeglichkeiten-gibt-es) gelten unverändert:
+
+```
+## vi 06-eso-demo-pod.yml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: eso-demo
+  namespace: external-secrets
+spec:
+  containers:
+  - name: demo
+    image: nginx
+    envFrom:
+    - secretRef:
+        name: db-credentials
+```
+
+```
+kubectl apply -f 06-eso-demo-pod.yml
+kubectl exec eso-demo -n external-secrets -- env | grep DB_
+```
+
+---
+
+### 4. Mehrere Namespaces: jedes Team sieht nur seine Secrets
+
+Ziel: `team-a` darf nur `team-a/*` lesen, `team-b` nur `team-b/*`. Dafür bekommt jeder
+Namespace eine eigene IAM-Rolle, einen eigenen ServiceAccount und einen eigenen `SecretStore`.
+ESO selbst läuft nur einmal (Schritt 2.1).
+
+![ESO: Trennung pro Team über SecretStore und IAM-Policy](aws/img/04-eso-trennung-namespace.svg)
+
+#### 4.1 AWS-Seite: Secret, Policy und Rolle je Team
+
+`ACCOUNT` und `OIDC` an die eigene Umgebung anpassen (OIDC ohne `https://`).
+
+```bash
+ACCOUNT=123456789012
+REGION=eu-central-1
+OIDC=oidc.eks.eu-central-1.amazonaws.com/id/EXAMPLE1234
+
+for TEAM in team-a team-b; do
+  aws secretsmanager create-secret --region $REGION \
+    --name $TEAM/db --secret-string "{\"password\":\"geheim-$TEAM\"}"
+
+  cat > policy-$TEAM.json <<EOF
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": ["secretsmanager:GetSecretValue", "secretsmanager:DescribeSecret"],
+    "Resource": "arn:aws:secretsmanager:$REGION:$ACCOUNT:secret:$TEAM/*"
+  }]
+}
+EOF
+
+  cat > trust-$TEAM.json <<EOF
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": { "Federated": "arn:aws:iam::$ACCOUNT:oidc-provider/$OIDC" },
+    "Action": "sts:AssumeRoleWithWebIdentity",
+    "Condition": { "StringEquals": {
+      "$OIDC:sub": "system:serviceaccount:$TEAM:eso-sa",
+      "$OIDC:aud": "sts.amazonaws.com"
+    }}
+  }]
+}
+EOF
+
+  aws iam create-policy --policy-name eso-$TEAM --policy-document file://policy-$TEAM.json
+  aws iam create-role --role-name eso-$TEAM --assume-role-policy-document file://trust-$TEAM.json
+  aws iam attach-role-policy --role-name eso-$TEAM \
+    --policy-arn arn:aws:iam::$ACCOUNT:policy/eso-$TEAM
+done
+```
+
+#### 4.2 Kubernetes-Seite: Namespace, ServiceAccount, SecretStore, ExternalSecret
+
+```bash
+for TEAM in team-a team-b; do
+  cat > eso-$TEAM.yml <<EOF
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: $TEAM
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: eso-sa
+  namespace: $TEAM
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::$ACCOUNT:role/eso-$TEAM
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: aws-secretsmanager
+  namespace: $TEAM
+spec:
+  provider:
+    aws:
+      service: SecretsManager
+      region: $REGION
+      auth:
+        jwt:
+          serviceAccountRef:
+            name: eso-sa
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: db
+  namespace: $TEAM
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: aws-secretsmanager
+    kind: SecretStore
+  target:
+    name: db
+  data:
+    - secretKey: DB_PASSWORD
+      remoteRef:
+        key: $TEAM/db
+        property: password
+EOF
+  kubectl apply -f eso-$TEAM.yml
+done
+
+kubectl get externalsecret -A
+```
+
+#### 4.3 Gegenprobe: team-a greift nach dem Secret von team-b
+
+```bash
+kubectl -n team-a patch externalsecret db --type=json \
+  -p '[{"op":"replace","path":"/spec/data/0/remoteRef/key","value":"team-b/db"}]'
+kubectl -n team-a describe externalsecret db
+```
+
+In den Events steht ein `AccessDeniedException`: Die Rolle `eso-team-a` darf `team-b/*` nicht lesen.
+
+#### 4.4 Worauf achten?
+
+- Ein `SecretStore` kann nur einen ServiceAccount aus dem **eigenen** Namespace verwenden.
+- Der ESO-Controller selbst bekommt **keine** IAM-Rolle. Sonst könnte ein `SecretStore` ohne
+  `auth`-Block dessen Rechte mitnutzen.
+- Kein `ClusterSecretStore` mit weiten Rechten daneben, er hebt die Trennung auf.
+- **Ohne IRSA** (Cluster außerhalb von AWS): je Team ein IAM-User mit der Policy von oben, dessen
+  Access Key als Secret im Team-Namespace liegt und im `SecretStore` über `auth.secretRef`
+  referenziert wird. Wer in dem Namespace Secrets lesen darf, sieht dann auch den Key.
+
+#### 4.5 Aufräumen
+
+```bash
+for TEAM in team-a team-b; do
+  kubectl delete namespace $TEAM
+  aws iam detach-role-policy --role-name eso-$TEAM --policy-arn arn:aws:iam::$ACCOUNT:policy/eso-$TEAM
+  aws iam delete-role --role-name eso-$TEAM
+  aws iam delete-policy --policy-arn arn:aws:iam::$ACCOUNT:policy/eso-$TEAM
+  aws secretsmanager delete-secret --region $REGION --secret-id $TEAM/db --force-delete-without-recovery
+done
+```
+
+---
+
+### Aufräumen
+
+```
+kubectl delete namespace external-secrets
+aws iam detach-role-policy --role-name eso-prod-db-credentials --policy-arn arn:aws:iam::123456789012:policy/eso-prod-db-credentials
+aws iam delete-role --role-name eso-prod-db-credentials
+aws iam delete-policy --policy-arn arn:aws:iam::123456789012:policy/eso-prod-db-credentials
+aws secretsmanager delete-secret --secret-id prod/db-credentials --force-delete-without-recovery
+```
+
+### Kurz zusammengefasst
+
+| Ressource | apiVersion / Tool | Zweck |
+|---|---|---|
+| Helm Chart `external-secrets/external-secrets` | Helm Repo `https://charts.external-secrets.io` | Installiert Operator + CRDs |
+| `ServiceAccount` mit `eks.amazonaws.com/role-arn` | Kubernetes | IRSA-Bindung an IAM-Rolle |
+| `SecretStore` | `external-secrets.io/v1` | Verbindung zu AWS Secrets Manager |
+| `ExternalSecret` | `external-secrets.io/v1` | Welches AWS-Secret → welches K8s-Secret |
+
+### AWS CSI Provider mit AWS Secrets Manager + KMS einrichten
+
+
+### Hintergrund
+
+Der **Secrets Store CSI Driver** mit dem **AWS Secrets and Configuration Provider (ASCP)**
+hängt Secrets aus AWS Secrets Manager als **Dateien** in den Pod. Dabei zählt die IAM-Rolle am
+ServiceAccount des App-Pods, AWS entscheidet also pro Pod, was gelesen werden darf.
+
+![CSI Driver mit ASCP](aws/img/05-csi-driver-ascp.svg)
+
+> **ℹ️ Was ist IRSA?** *IAM Roles for Service Accounts*: Ein Kubernetes-ServiceAccount bekommt
+> eine AWS-IAM-Rolle, ohne dass ein Access Key im Cluster liegt. Der Cluster stellt dem
+> ServiceAccount ein kurzlebiges, signiertes Token (JWT) aus. AWS STS prüft es über den in IAM
+> hinterlegten OIDC-Provider des Clusters und gibt dafür temporäre Credentials für die Rolle zurück.
+
+Voraussetzungen: ein **EKS-Cluster** (ab 1.17, EC2-Nodes), `aws`, `eksctl`, `kubectl`, `helm`.
+Auf anderen Clustern (z.B. DOKS) ist dieser Weg nicht vorgesehen.
+
+Im Beispiel: Cluster `my-cluster`, Region `eu-central-1`, Account `111122223333`. Bitte anpassen.
+
+---
+
+### 1. AWS-Seite
+
+#### 1.1 Secret anlegen
+
+```
+aws secretsmanager create-secret \
+  --region eu-central-1 \
+  --name team-a/db \
+  --secret-string '{"username":"app","password":"s3cr3t"}'
+```
+
+#### 1.2 OIDC-Provider des Clusters in IAM eintragen (einmalig)
+
+> **ℹ️ Wozu der OIDC-Provider?** Damit kann AWS prüfen, ob ein Token wirklich aus diesem Cluster
+> stammt. Der Cluster signiert das ServiceAccount-Token mit seinem privaten Schlüssel und
+> veröffentlicht die öffentlichen Schlüssel unter seiner Issuer-URL. In IAM steht: "Tokens von
+> dieser URL akzeptieren". Rechte vergibt der Provider keine, das tun Trust Policy und IAM-Policy.
+
+```
+eksctl utils associate-iam-oidc-provider \
+  --cluster my-cluster --region eu-central-1 --approve
+
+## ID des Providers für die Trust Policy
+aws eks describe-cluster --name my-cluster --region eu-central-1 \
+  --query "cluster.identity.oidc.issuer" --output text
+```
+
+#### 1.3 IAM Policy
+
+```
+## vi 01-csi-iam-policy.json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["secretsmanager:GetSecretValue", "secretsmanager:DescribeSecret"],
+      "Resource": "arn:aws:secretsmanager:eu-central-1:111122223333:secret:team-a/db-*"
+    }
+  ]
+}
+```
+
+```
+aws iam create-policy \
+  --policy-name team-a-secrets \
+  --policy-document file://01-csi-iam-policy.json
+```
+
+#### 1.4 IAM-Rolle für genau diesen ServiceAccount
+
+`EXAMPLE1234` durch die ID aus 1.2 ersetzen.
+
+```
+## vi 02-csi-trust-policy.json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::111122223333:oidc-provider/oidc.eks.eu-central-1.amazonaws.com/id/EXAMPLE1234"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "oidc.eks.eu-central-1.amazonaws.com/id/EXAMPLE1234:sub": "system:serviceaccount:team-a:app-sa",
+          "oidc.eks.eu-central-1.amazonaws.com/id/EXAMPLE1234:aud": "sts.amazonaws.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+```
+aws iam create-role \
+  --role-name team-a-secrets \
+  --assume-role-policy-document file://02-csi-trust-policy.json
+
+aws iam attach-role-policy \
+  --role-name team-a-secrets \
+  --policy-arn arn:aws:iam::111122223333:policy/team-a-secrets
+```
+
+---
+
+### 2. Kubernetes-Seite
+
+#### 2.1 CSI Driver + AWS Provider installieren
+
+Das Chart bringt den Secrets Store CSI Driver als Abhängigkeit mit.
+
+```
+helm repo add aws-secrets-manager https://aws.github.io/secrets-store-csi-driver-provider-aws
+helm repo update
+
+helm install -n kube-system secrets-provider-aws \
+  aws-secrets-manager/secrets-store-csi-driver-provider-aws
+
+kubectl get pods -n kube-system | grep secrets
+```
+
+#### 2.2 Namespace und ServiceAccount
+
+```
+kubectl create namespace team-a
+```
+
+```
+## vi 03-csi-serviceaccount.yml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: app-sa
+  namespace: team-a
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::111122223333:role/team-a-secrets
+```
+
+```
+kubectl apply -f 03-csi-serviceaccount.yml
+```
+
+#### 2.3 SecretProviderClass — welches Secret, als welche Datei
+
+```
+## vi 04-csi-secretproviderclass.yml
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: team-a-db
+  namespace: team-a
+spec:
+  provider: aws
+  parameters:
+    region: eu-central-1
+    objects: |
+      - objectName: "team-a/db"
+        objectType: "secretsmanager"
+        objectAlias: "db"
+```
+
+```
+kubectl apply -f 04-csi-secretproviderclass.yml
+```
+
+#### 2.4 Pod mit CSI-Volume
+
+```
+## vi 05-csi-demo-pod.yml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: csi-demo
+  namespace: team-a
+spec:
+  serviceAccountName: app-sa
+  containers:
+    - name: demo
+      image: nginx:1.27
+      volumeMounts:
+        - name: secrets
+          mountPath: /mnt/secrets
+          readOnly: true
+  volumes:
+    - name: secrets
+      csi:
+        driver: secrets-store.csi.k8s.io
+        readOnly: true
+        volumeAttributes:
+          secretProviderClass: team-a-db
+```
+
+```
+kubectl apply -f 05-csi-demo-pod.yml
+kubectl wait -n team-a --for=condition=Ready pod/csi-demo
+kubectl exec -n team-a csi-demo -- cat /mnt/secrets/db
+```
+
+Startet der Pod nicht, steht die Ursache in den Events:
+
+```
+kubectl describe pod -n team-a csi-demo
+```
+
+#### 2.5 Gegenprobe: ohne Rolle kein Secret
+
+```
+sed -e 's/name: csi-demo/name: csi-demo-ohne-rolle/' \
+    -e '/serviceAccountName/d' 05-csi-demo-pod.yml | kubectl apply -f -
+kubectl describe pod -n team-a csi-demo-ohne-rolle
+```
+
+Der Pod nutzt den ServiceAccount `default`, der keine Rolle hat. Das Volume wird nicht
+gemountet, der Pod bleibt in `ContainerCreating`.
+
+---
+
+### Aufräumen
+
+```
+kubectl delete namespace team-a
+helm uninstall -n kube-system secrets-provider-aws
+aws iam detach-role-policy --role-name team-a-secrets --policy-arn arn:aws:iam::111122223333:policy/team-a-secrets
+aws iam delete-role --role-name team-a-secrets
+aws iam delete-policy --policy-arn arn:aws:iam::111122223333:policy/team-a-secrets
+aws secretsmanager delete-secret --region eu-central-1 --secret-id team-a/db --force-delete-without-recovery
+```
+
+### Kurz zusammengefasst
+
+| Ressource | Zweck |
+|---|---|
+| Helm Chart `secrets-store-csi-driver-provider-aws` | Installiert CSI Driver + AWS Provider |
+| `ServiceAccount` mit `eks.amazonaws.com/role-arn` | Bindet die IAM-Rolle an den App-Pod |
+| `SecretProviderClass` | Welches AWS-Secret → welche Datei |
+| CSI-Volume im Pod | Holt das Secret beim Start des Pods |
+
 ## Hashicorp Vault
 
 ### Architektur einfach erklaert
@@ -5026,7 +6516,7 @@ darin Geheimnisse: Passwoerter, Datenbank-Zugaenge, Zertifikate. Niemand
 schreibt diese Geheimnisse mehr in den Programmcode oder in Konfigurationsdateien -
 wer eines braucht, geht zum Tresor und fragt danach.
 
-![Vault Architektur](img/architektur-einfach-erklaert.svg)
+![Vault Architektur](hashicorp-vault/img/architektur-einfach-erklaert.svg)
 
 ### Die 4 Schritte
 
@@ -5140,7 +6630,7 @@ Der Vault Agent Injector ist ein **Mutating Webhook** in Kubernetes.
 Das bedeutet: Jede neue Pod-Definition wird automatisch abgefangen und veraendert,
 bevor der Pod wirklich startet — ohne dass du deinen Application-Code anfassen musst.
 
-![Vault Agent Injector Mutating Webhook](img/01-webhook-mutation.svg)
+![Vault Agent Injector Mutating Webhook](hashicorp-vault/img/01-webhook-mutation.svg)
 
 Die Annotation `vault.hashicorp.com/agent-inject: "true"` im Pod-Manifest reicht aus,
 damit der Injector zwei neue Container in jeden Pod einschleust:
@@ -5153,14 +6643,14 @@ damit der Injector zwei neue Container in jeden Pod einschleust:
 Der Pod muss sich bei Vault beweisen, dass er berechtigt ist, das Secret zu lesen.
 Das passiert ueber den **Kubernetes ServiceAccount Token** (JWT) — vollautomatisch.
 
-![Vault Kubernetes Auth Ablauf](img/02-auth-flow.svg)
+![Vault Kubernetes Auth Ablauf](hashicorp-vault/img/02-auth-flow.svg)
 
 Vault fragt Kubernetes per **TokenReview** ob der JWT-Token gueltig ist und prueft dann,
 ob der ServiceAccount und der Namespace zur konfigurierten Role passen.
 
 #### Wo landet das Secret?
 
-![Secret Location Vergleich](img/03-secret-location.svg)
+![Secret Location Vergleich](hashicorp-vault/img/03-secret-location.svg)
 
 Das Besondere: Es wird **kein Kubernetes Secret Objekt** erstellt.
 Das Secret existiert nur als Datei im Arbeitsspeicher des Pods (`/vault/secrets/config`)
@@ -5305,11 +6795,11 @@ kubectl exec -n vault vault-0 -- vault read auth/kubernetes/role/$NAME-role
 
 #### Annotations im Ueberblick
 
-![Vault Annotations erklärt](img/04-annotations.svg)
+![Vault Annotations erklärt](hashicorp-vault/img/04-annotations.svg)
 
 #### agent-inject-secret im Detail
 
-![agent-inject-secret erklärt](img/05-secret-annotation.svg)
+![agent-inject-secret erklärt](hashicorp-vault/img/05-secret-annotation.svg)
 
 Manifest erstellen — `$NAME` wird automatisch eingesetzt:
 
@@ -5461,6 +6951,81 @@ kubectl logs my-nginx
 ```
 kubectl get svc svc-nginx -o wide
 kubectl get pods -l web=my-nginx
+```
+
+### Pods wirklich gleichmäßig auf Nodes verteilen (topologySpreadConstraints)
+
+
+![6 Pods gleichmaessig auf 3 Nodes](/images/pods-verteilen.svg)
+
+Ersetze `<tlnN>` durch deinen User (z.B. `tln1`).
+
+### Schritt 1: Vorbereitung
+
+```
+mkdir -p ~/manifests/verteilung
+cd ~/manifests/verteilung
+kubectl create namespace verteilung-<tlnN>
+```
+
+### Schritt 2: Deployment mit Verteil-Regel
+
+```
+## vi 01-deployment.yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        matchLabelKeys:
+        - pod-template-hash
+        labelSelector:
+          matchLabels:
+            app: web
+      containers:
+      - name: nginx
+        image: nginx:1.27
+```
+
+| Zeile | Bedeutung |
+|-------|-----------|
+| `maxSkew: 1` | Die Nodes duerfen sich um hoechstens 1 Pod unterscheiden |
+| `topologyKey: kubernetes.io/hostname` | Gezaehlt wird pro Node |
+| `whenUnsatisfiable: DoNotSchedule` | Die Regel ist verbindlich, nicht nur ein Wunsch |
+| `matchLabelKeys` | Auch nach einem Update bleibt es gleichmaessig |
+| `labelSelector` | Diese Pods werden gezaehlt |
+
+> **Hinweis: Warum `matchLabelKeys`?**
+> Bei einem Update laufen alte und neue Pods gleichzeitig.
+> Ohne diese Zeile zaehlt der Scheduler beide zusammen: Ein Node mit vielen alten Pods wirkt voll,
+> die neuen Pods weichen aus. Sind die alten Pods weg, kann dieser Node leer sein (z.B. 3 / 3 / 0).
+> Mit der Zeile zaehlt er nur die Pods der neuen Version.
+
+```
+kubectl apply -f . -n verteilung-<tlnN>
+kubectl rollout status deploy/web -n verteilung-<tlnN>
+kubectl get pods -n verteilung-<tlnN> -o wide
+```
+
+**Erwartet:** In der Spalte `NODE` hat jeder der 3 Nodes genau 2 Pods.
+
+### Aufraeumen
+
+```
+kubectl delete namespace verteilung-<tlnN>
 ```
 
 ## Security
@@ -5703,6 +7268,8 @@ kubectl cluster-info
 ### Helm Warum ?
 
 
+### Basis 
+
 ```
 Ein Paket für alle Komponenten
 Einfaches Installieren, Updaten und deinstallieren
@@ -5711,6 +7278,14 @@ Feststehende Struktur
 Versionierung (jedes Chart hat ein Version)
 In meinem Kubernetes-Cluster kann ich sehen, welche Version des Charts/der Charts installiert wurde
 Ein Chart für viele Kunden und für viele Umgebungen (Chart und passe das mit Konfigurationswerten an)
+```
+
+### Logik in templates 
+
+```
+Helm verwendet templates, in den PLatzhalter drin sind
+Daraus am Ende bei ausführung helm install manifeste, die an den kube-api-server geschickt werden
+Ich habe die Möglichkeit in diese Platzhalter Logik einzubauen (z.B. wenn diese Konfig-Wert "soundso" ist, dann mache xy )
 ```
 
 ### Helm Example
@@ -6476,6 +8051,363 @@ helm uninstall my-nginx
 helm list 
 ```
 
+### Helm in Visual Studio Code
+
+
+### Empfohlene Extensions
+
+| Extension (Suchbegriff) | Herausgeber | ID | Wofür |
+|---|---|---|---|
+| Kubernetes | Microsoft | `ms-kubernetes-tools.vscode-kubernetes-tools` | Cluster- und Helm-Repo-Ansicht; bringt den Language-Mode `helm` für `templates/` mit |
+| YAML | Red Hat | `redhat.vscode-yaml` | Validierung und Schemas für YAML |
+| Helm Intellisense | Tim Koehler | `Tim-Koehler.helm-intellisense` | Vervollständigung für `.Values.*` aus der `values.yaml` |
+| Remote - WSL / Remote - SSH | Microsoft | `ms-vscode-remote.remote-wsl`, `ms-vscode-remote.remote-ssh` | Arbeiten direkt in WSL bzw. auf der Bastion |
+
+### Extensions finden und installieren
+
+**Über die Oberfläche:**
+
+1. Links in der Seitenleiste auf das Extensions-Symbol (vier Quadrate) klicken oder `Strg+Shift+X` drücken.
+2. In das Suchfeld den Namen eingeben, z. B. `Helm Intellisense`.
+3. **Den Herausgeber prüfen** (steht unter dem Namen) und dann auf **Install** klicken.
+
+Im Screenshot sieht man, warum der Herausgeber wichtig ist: Die Suche liefert mehrere ähnlich
+klingende Extensions von anderen Herausgebern (z. B. *Flux Helm IntelliSense*, *Helm Helper*).
+Die richtige ist hier die erste, *Helm Intellisense* von **Tim Koehler**. (Sie ist in diesem
+Screenshot schon installiert, deshalb fehlt der Install-Button.) Ebenfalls in den Suchtreffern
+steht eine ältere Extension *vscode-helm*; ihre Beschreibung lautet "Superseded by Kubernetes
+extension", sie wird also von der Kubernetes-Extension abgelöst und muss nicht installiert werden.
+
+![Suche nach Helm Intellisense in der Extensions-Ansicht](helm/images/vscode-extension-suche.png)
+
+**Über die Kommandozeile** (eindeutig über die ID, praktisch für mehrere Rechner):
+
+```bash
+code --install-extension ms-kubernetes-tools.vscode-kubernetes-tools
+code --install-extension redhat.vscode-yaml
+code --install-extension Tim-Koehler.helm-intellisense
+```
+
+Bei Remote-Nutzung (WSL oder SSH) müssen die Extensions auch auf der Remote-Seite installiert
+sein, nicht nur lokal unter Windows.
+
+### Wichtig: Ordner als vertrauenswürdig markieren (Workspace Trust)
+
+Beim ersten Öffnen eines Ordners zeigt VS Code oben den Hinweis **Restricted Mode**.
+Solange der Ordner nicht vertraut ist, bleiben die Extensions (Kubernetes, YAML,
+Helm Intellisense) **inaktiv**: kein Syntax-Highlighting und keine Vervollständigung.
+
+1. Oben auf **Manage** -> **Trust** klicken (oder `Strg+Shift+P` -> *Workspaces: Manage Workspace Trust*).
+2. Danach `Strg+Shift+P` -> **Developer: Reload Window**.
+
+Erst danach funktionieren Highlighting und die Prüfung der Templates.
+
+### Problem: rote Fehler in templates/ (False Positive)
+
+Symptom: In `templates/*.yaml` meldet die YAML-Extension z. B.
+`All mapping items must start at the same column` bei `{{- end }}` oder `{{ .Values... }}`.
+
+Ursache: Dateien in `templates/` sind Go-Templates, kein reines YAML. Wird die Datei im
+Language-Mode **YAML** geöffnet, hält die YAML-Extension die Template-Zeilen für Fehler.
+`helm lint` meldet dabei keinen Fehler - das Chart ist in Ordnung.
+
+Lösung: Language-Mode **Helm** verwenden.
+
+1. Statusleiste rechts unten auf die Sprache klicken und **Helm** wählen, oder
+2. dauerhaft pro Projekt in `.vscode/settings.json`:
+
+```json
+{
+  "files.associations": {
+    "**/templates/*.yaml": "helm",
+    "**/templates/*.yml": "helm",
+    "**/templates/*.tpl": "helm",
+    "**/templates/*.txt": "helm"
+  }
+}
+```
+
+Danach ggf. `Strg+Shift+P` -> **Developer: Reload Window**.
+
+### Was man in VS Code mit Helm machen kann
+
+Alle Beispiele nutzen das Chart, das `helm create testchart` erzeugt. Die Screenshots
+stammen aus VS Code mit Remote - WSL.
+
+#### 1. Templates lesen: Syntax-Highlighting
+
+Im Language-Mode **Helm** (Statusleiste unten rechts: `helm-template`) werden die
+Go-Template-Teile vom YAML getrennt eingefärbt.
+
+![Statusleiste: Sprachmodus helm-template](helm/images/vscode-statusbar-helm-template.png)
+
+Diesen Sprachmodus bringt die **Kubernetes-Extension** (`ms-kubernetes-tools.vscode-kubernetes-tools`)
+mit: Sie definiert die Sprache `helm` mit dem Anzeigenamen `helm-template` und wählt sie
+automatisch für Dateien in `templates/` (`*.yaml`, `*.yml`, `*.tpl`). Helm Intellisense
+und die YAML-Extension definieren keinen eigenen Sprachmodus. Steht dort stattdessen `YAML`,
+fehlt die Kubernetes-Extension (oder sie ist nicht aktiv, siehe Workspace Trust), und man kann
+den Modus über einen Klick auf die Anzeige oder über `files.associations` (siehe unten) setzen.
+
+Was der Modus bewirkt:
+
+- `{{` und `}}` sowie Schlüsselwörter wie `include`, `if`, `with`, `end` sind abgesetzt,
+- `.Values.…` und `.Chart.…` erkennt man auf einen Blick,
+- Pipes und Sprig-Funktionen wie `nindent` oder `toYaml` sind eigene Farben,
+- die Breadcrumb-Leiste oben zeigt, wo man sich im YAML befindet (`kind > Deployment`).
+
+Der Nutzen: Man sieht sofort, welche Zeilen vom Chart erzeugt werden und welche feste
+Manifest-Struktur sind. Das hilft vor allem beim Verstehen fremder Charts.
+
+![Template mit Helm-Highlighting](helm/images/vscode-template-highlighting.png)
+
+*Voraussetzung: Ordner ist vertrauenswürdig (siehe oben), sonst bleibt der Editor einfarbig.*
+
+#### 2. Werte vervollständigen: Helm Intellisense
+
+Tippt man in einem Template `{{ .Values.`, schlägt Helm Intellisense die Schlüssel aus der
+`values.yaml` des Charts vor (hier `affinity`, `autoscaling`, `image`, `ingress`, …).
+Die Liste lässt sich auch mit `Strg+Leertaste` aufrufen.
+
+Der Nutzen: Man schreibt keine Tippfehler in Wertnamen und muss die `values.yaml` nicht
+ständig daneben offen haben.
+
+Hinweis: Oben in der Liste stehen zusätzlich Dateien wie `Chart.yaml`. Das sind
+Datei-Vorschläge und keine Werte.
+
+![Vorschläge für .Values. in einem Template](helm/images/vscode-vervollstaendigung.png)
+
+#### 3. Auswirkungen von values vergleichen: Dev gegen Prod
+
+Die wichtigste Frage bei Helm lautet: Was ändert sich im fertigen Manifest, wenn ich andere
+Werte übergebe? Dazu rendert man das Chart zweimal und vergleicht die Ergebnisse
+nebeneinander. Als Beispiel dient ein Chart aus `helm create testchart`. Im Chart-Verzeichnis
+legt man zusätzlich eine Datei `values-prod.yaml` an, die nur die abweichenden Werte enthält:
+
+```yaml
+## values-prod.yaml
+replicaCount: 5
+image:
+  tag: "1.27.0"
+service:
+  type: LoadBalancer
+resources:
+  limits:
+    cpu: 500m
+    memory: 256Mi
+```
+
+Dann rendert man beide Varianten und öffnet den Vergleich:
+
+```bash
+mkdir -p demo
+helm template rel . > demo/render-dev.yaml
+helm template rel . -f values-prod.yaml > demo/render-prod.yaml
+code --diff demo/render-dev.yaml demo/render-prod.yaml
+```
+
+Im Screenshot sieht man links Dev, rechts Prod. Die Unterschiede sind farbig markiert:
+`type: ClusterIP` wird zu `LoadBalancer`, `replicas: 1` zu `5`. Weiter unten im selben
+Vergleich stehen die geänderte Image-Version und die neuen `resources`.
+
+Der Nutzen: Man prüft Änderungen vor dem Rollout, ohne einen Cluster zu brauchen.
+Das Plugin `helm diff` vergleicht dagegen gegen einen laufenden Release und ersetzt dieses
+Vorgehen nicht; der lokale Vergleich ist aber sofort und ohne Cluster verfügbar.
+
+![Vergleich der gerenderten Manifeste für Dev und Prod](helm/images/vscode-diff-dev-prod.png)
+
+#### 4. Fehler in values früh erkennen: values.schema.json
+
+Legt man im Chart eine `values.schema.json` an, prüft Helm damit die Werte, und VS Code
+zeigt Verstöße schon beim Tippen an. Das Schema (im Chart-Verzeichnis neben `values.yaml`):
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "replicaCount": { "type": "integer", "minimum": 1 },
+    "image": { "type": "object", "properties": { "tag": { "type": "string" } } },
+    "service": {
+      "type": "object",
+      "properties": { "type": { "enum": ["ClusterIP", "NodePort", "LoadBalancer"] } }
+    }
+  }
+}
+```
+
+Damit VS Code das Schema für eine Values-Datei verwendet, steht oben in der Datei eine Zeile
+für die YAML-Extension (der Pfad ist relativ zur jeweiligen Datei). Als Beispiel eine Datei
+`demo/values-fehler.yaml` mit zwei absichtlichen Fehlern:
+
+```yaml
+## yaml-language-server: $schema=../values.schema.json
+replicaCount: "fuenf"        # Fehler: erwartet wird eine Zahl
+service:
+  type: Loadbalancer         # Fehler: erlaubt sind ClusterIP, NodePort, LoadBalancer
+```
+
+Im Screenshot sind die beiden falschen Werte rot unterwellt. Dieselben Fehler fängt auch
+Helm selbst ab, bevor etwas deployt wird (Helm liest `values.schema.json` automatisch):
+
+```
+$ helm lint . -f demo/values-fehler.yaml        # Auszug
+[ERROR] values.yaml: - replicaCount: Invalid type. Expected: integer, given: string
+- service.type: service.type must be one of the following: "ClusterIP", "NodePort", "LoadBalancer"
+```
+
+Der Nutzen: Tippfehler und falsche Typen fallen im Editor auf und nicht erst bei
+`helm install`. Das Schema dient zugleich als Dokumentation der erlaubten Werte.
+
+![values.yaml gegen values.schema.json geprüft](helm/images/vscode-schema-fehler.png)
+
+#### 5. Kubernetes-Extension: Cluster und Helm-Repos ansehen
+
+Die Kubernetes-Extension legt links in der Seitenleiste ein eigenes Symbol (Steuerrad) an.
+Die Ansicht hat drei Bereiche:
+
+- **Clusters:** die Kontexte aus der Kubeconfig.
+- **Helm Repos:** die Repos aus `helm repo list`, im Screenshot z. B. `traefik`, `jetstack`,
+  `hashicorp`. Jedes Repo lässt sich aufklappen.
+- **Clouds:** Anbindung an Cloud-Anbieter (ohne Registrierung leer).
+
+Die Ansicht öffnet man über das Steuerrad-Symbol oder per `Strg+Shift+P` ->
+*Kubernetes: Focus on Helm Repos View*.
+
+Der Nutzen: Man sieht Cluster und die lokal eingetragenen Helm-Repos, ohne `kubectl config
+get-contexts` und `helm repo list` im Terminal zu tippen. Ausprobiert haben wir nur, dass die
+Listen erscheinen; was sich beim Aufklappen der Einträge zeigt, wurde nicht getestet. Der
+Screenshot zeigt bewusst nur den Bereich *Helm Repos*, weil die Cluster-Liste echte
+Kontextnamen enthält.
+
+![Bereich Helm Repos der Kubernetes-Extension](helm/images/vscode-kubernetes-helm-repos.png)
+
+### Remote: Arbeiten auf dem Trainings-Client per SSH
+
+Statt lokal zu arbeiten, kann man VS Code mit der Bastion verbinden. Editor, Terminal, `helm`
+und `kubectl` laufen dann auf dem Client, die Oberfläche bleibt auf dem eigenen Rechner.
+Das Beispiel ist mit dem Benutzer `tln1` auf einem Client `client-<projekt>.do.t3isp.de`
+getestet. Die Verbindung wurde per SSH-Key und per Passwort ausprobiert.
+
+#### 1. Remote - SSH installieren
+
+Extension **Remote - SSH** (Herausgeber Microsoft, ID `ms-vscode-remote.remote-ssh`) wie im
+Abschnitt "Extensions finden und installieren" installieren. Danach VS Code **einmal
+komplett schließen und neu starten**. Ein bereits laufendes Fenster kennt die neue Extension
+sonst nicht und meldet beim Verbinden `Unable to resolve resource vscode-remote://...`.
+
+#### 2. Verbindung eintragen
+
+Die Datei `C:\Users\<Name>\.ssh\config` (Windows) anlegen oder ergänzen:
+
+```
+Host training-tln1
+    HostName client-<projekt>.do.t3isp.de
+    User tln1
+```
+
+Der Name hinter `Host` ist frei wählbar und erscheint später links unten und in der
+Titelleiste. Alternativ in VS Code `F1` -> *Remote-SSH: Connect to Host...* ->
+*Add New SSH Host...* und `ssh tln1@client-<projekt>.do.t3isp.de` eingeben.
+
+#### 3. Verbinden
+
+`F1` -> *Remote-SSH: Connect to Host...* -> `training-tln1`. Beim ersten Mal fragt VS Code
+nach dem Fingerprint des Servers (bestätigen) und nach dem Passwort. VS Code installiert dann
+automatisch den VS Code Server in `~/.vscode-server` auf dem Client. Das dauert beim ersten
+Mal etwas. Anschließend *File* -> *Open Folder...* und den Chart-Ordner wählen.
+Links unten zeigt `SSH: training-tln1`, dass man auf dem Client arbeitet.
+
+![VS Code mit SSH-Verbindung zum Client, Chart-Ordner geöffnet](helm/images/vscode-remote-ssh.png)
+
+**Passwortabfrage:** VS Code zeigt das Eingabefeld oben in der Mitte. Solange es offen ist,
+steht unten rechts *Setting up SSH Host ...*, und es sieht aus, als würde die Verbindung
+hängen. Passwort eingeben und mit `Enter` bestätigen (`Escape` bricht ab). Die Abfrage kann
+**mehrmals** erscheinen. Bleibt es trotzdem stehen, zeigt *details* in der Meldung unten rechts
+das Protokoll.
+
+#### Warum öffnet sich ein neues Fenster?
+
+Ein VS-Code-Fenster arbeitet immer in genau **einer** Umgebung: lokal, in WSL oder auf einem
+SSH-Server. Dateien, Terminal und Extensions kommen alle von dort. Das neue Fenster gehört zum
+Server, das bisherige bleibt unverändert. Links unten steht, wo man gerade ist (`SSH: ...`).
+Wer kein zweites Fenster will, nimmt `F1` -> *Remote-SSH: Connect Current Window to Host...*.
+
+#### Was wird auf dem Linux-System installiert?
+
+Im Home-Verzeichnis des Benutzers, ohne root-Rechte, unter `~/.vscode-server`:
+
+- der **VS Code Server** (VS Code ohne Oberfläche), er wird beim ersten Verbinden aus dem
+  Internet geladen,
+- die **Extensions**, die auf dem Server laufen.
+
+Jeder Benutzer bekommt seine eigene Installation. Im Test waren es mit den drei Extensions
+unten rund 750 MB. Bei vielen Teilnehmern auf einem gemeinsamen Client sollte man deshalb
+Platte und vor allem Arbeitsspeicher im Blick behalten (der Speicherbedarf pro Verbindung
+wurde nicht gemessen).
+
+#### 4. Extensions auf dem Client
+
+Lokal installierte Extensions gelten **nicht** automatisch auf dem Client. Reine
+Oberflächen-Extensions wie Farbthemen bleiben lokal. Entweder in der
+Extensions-Ansicht im Bereich *SSH: ...* auf *Install in SSH: ...* klicken, oder einmalig in den
+lokalen Benutzer-Einstellungen (`settings.json`) festlegen, was bei jeder neuen Verbindung
+installiert wird:
+
+```json
+{
+  "remote.SSH.defaultExtensions": [
+    "ms-kubernetes-tools.vscode-kubernetes-tools",
+    "redhat.vscode-yaml",
+    "Tim-Koehler.helm-intellisense"
+  ]
+}
+```
+
+Geprüft: Nach dem Verbinden lagen die drei Extensions in `~/.vscode-server/extensions`
+auf dem Client, und eine Datei in `templates/` stand im Modus `helm-template` mit
+Template-Highlighting.
+
+#### 5. Login ohne Passwort (optional)
+
+Wer sich nicht jedes Mal anmelden will, legt einen eigenen Key an und trägt den öffentlichen
+Teil auf dem Client ein:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_training
+ssh-copy-id -i ~/.ssh/id_ed25519_training.pub tln1@client-<projekt>.do.t3isp.de
+```
+
+Dazu in der `config` unter dem `Host`-Eintrag ergänzen:
+
+```
+    IdentityFile ~/.ssh/id_ed25519_training
+    IdentitiesOnly yes
+```
+
+Unter Windows heißt das Kommando `ssh-keygen` in der PowerShell genauso. `ssh-copy-id` gibt
+es dort nicht. Dann den Inhalt der `.pub`-Datei an die Datei `~/.ssh/authorized_keys` des
+Benutzers auf dem Client anhängen.
+
+#### Stolpersteine
+
+- **`Unable to resolve resource vscode-remote://...`:** Remote - SSH wurde nach dem Start von
+  VS Code installiert. VS Code komplett schließen und neu starten.
+- **Auf dem Client fehlt Highlighting oder Vervollständigung:** Die Extensions sind nur lokal
+  installiert (siehe Schritt 4).
+- **`~/.kube/config` enthält ein Zugangs-Token.** Die Datei nicht in Screenshots oder Chats
+  zeigen, auch nicht, wenn sie als Tab noch offen ist.
+
+### Prüfen im Terminal
+
+```bash
+helm lint .                                   # Struktur und Schema prüfen
+helm lint . -f values-prod.yaml               # mit anderen Werten
+helm template mein-release . -f values.yaml   # fertiges YAML ansehen
+```
+
+Das integrierte Terminal (Menü *Terminal* -> *New Terminal*) läuft bei Remote-Nutzung auf der
+Remote-Maschine (WSL oder Bastion). Dort müssen `helm` und `kubectl` installiert sein.
+
 ### Helm Spickzettel
 
 
@@ -7062,6 +8994,210 @@ helm -n app-<euer-name> status app
 
 ```
 helm -n app-<euer-name> uninstall app
+```
+
+### Uebung: Abhaengigkeit in einem Hersteller-Chart ersetzen
+
+
+### Hintergrund
+
+Ein Hersteller liefert ein Umbrella-Chart (ein Chart mit weiteren Charts als Abhaengigkeiten).
+Du willst seine Datenbank durch eine eigene Version ersetzen, sein Chart aber nicht dauerhaft aendern.
+
+![Ueberblick](helm/images/umbrella-abhaengigkeit-ersetzen.svg)
+
+| Was willst du aendern? | Weg |
+|------------------------|-----|
+| Konfiguration | Values |
+| Zusaetzliche Objekte | eigene Templates im Wrapper-Chart |
+| Abhaengigkeit ersetzen, mit `condition` | abschalten und eigene eintragen |
+| Abhaengigkeit ersetzen, ohne `condition` | Schalter in einer Kopie nachruesten (diese Uebung) |
+| Feld, das kein Value ist | Post-Renderer |
+
+Die Charts hier sind nachgebaut und enthalten nur ConfigMaps. Die "Datenbank" ist also keine echte.
+
+### Schritt 1: Vorbereitung
+
+```
+mkdir -p ~/manifests/umbrella
+cd ~/manifests/umbrella
+```
+
+yq (von mikefarah) installieren, falls `yq --version` nichts findet
+
+```
+## download-yq
+mkdir -p ~/bin
+curl -fsSL -o ~/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
+chmod +x ~/bin/yq
+export PATH="$HOME/bin:$PATH"
+yq --version
+```
+
+### Schritt 2: Die "externe" Datenbank in zwei Versionen
+
+```
+for v in alt:1.0.0 neu:2.0.0
+do
+  dir=extern/postgresql-${v%:*}
+  mkdir -p $dir/templates
+  printf 'apiVersion: v2\nname: postgresql\nversion: %s\n' ${v#*:} > $dir/Chart.yaml
+  cat > $dir/templates/cm.yaml <<'EOF'
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-postgresql
+data:
+  chartVersion: {{ .Chart.Version | quote }}
+EOF
+done
+```
+
+### Schritt 3: Das Hersteller-Chart (ohne Schalter)
+
+```
+mkdir -p hersteller/vendor-umbrella/templates
+
+cat > hersteller/vendor-umbrella/Chart.yaml <<'EOF'
+apiVersion: v2
+name: vendor-umbrella
+version: 1.2.3
+dependencies:
+  - name: postgresql
+    version: 1.0.0
+    repository: file://../../extern/postgresql-alt
+EOF
+
+cat > hersteller/vendor-umbrella/templates/app.yaml <<'EOF'
+{{- define "vendor.text" -}}vom Hersteller{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-app
+data:
+  text: {{ include "vendor.text" . | quote }}
+  dbHost: "{{ .Release.Name }}-postgresql"
+EOF
+
+helm dependency update hersteller/vendor-umbrella
+```
+
+Laesst sich die Datenbank abschalten? Nein, ohne `condition` wird der Value ignoriert
+
+```
+helm template app hersteller/vendor-umbrella --set postgresql.enabled=false
+```
+
+### Schritt 4: Dein Wrapper-Chart
+
+```
+mkdir -p mein-chart
+
+cat > mein-chart/Chart.yaml <<'EOF'
+apiVersion: v2
+name: mein-chart
+version: 0.1.0
+dependencies:
+  - name: vendor-umbrella
+    version: 1.2.3
+    repository: file://../build/vendor-umbrella
+  - name: postgresql
+    version: 2.0.0
+    repository: file://../extern/postgresql-neu
+EOF
+
+cat > mein-chart/values.yaml <<'EOF'
+vendor-umbrella:
+  postgresql:
+    enabled: false
+EOF
+```
+
+### Schritt 5: Schalter in einer Kopie nachruesten
+
+```
+cat > build.sh <<'EOF'
+##!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+rm -rf build mein-chart/charts mein-chart/Chart.lock
+mkdir build
+## beim echten Chart: helm pull oci://<registry>/vendor-umbrella --version 1.2.3 --untar -d build
+cp -r hersteller/vendor-umbrella build/
+
+chart=build/vendor-umbrella/Chart.yaml
+yq -e '.dependencies[] | select(.name == "postgresql")' "$chart" >/dev/null
+yq -i '(.dependencies[] | select(.name == "postgresql") | .condition) = "postgresql.enabled"' "$chart"
+
+helm dependency update mein-chart
+EOF
+
+bash build.sh
+cat build/vendor-umbrella/Chart.yaml
+```
+
+```
+## Nur noch die neue Datenbank (chartVersion 2.0.0)
+helm template app mein-chart
+```
+
+### Schritt 6: Ausrollen
+
+```
+helm upgrade --install app mein-chart -n umbrella-<dein-name> --create-namespace
+kubectl get configmaps -n umbrella-<dein-name>
+kubectl get configmap app-postgresql -n umbrella-<dein-name> -o yaml
+```
+
+### Schritt 7: Kann ich Objekte des Herstellers ueberschreiben?
+
+Benannte Templates (`define`) ja: Das oberste Chart gewinnt
+
+```
+mkdir -p mein-chart/templates
+
+cat > mein-chart/templates/_helpers.tpl <<'EOF'
+{{- define "vendor.text" -}}von mir{{- end }}
+EOF
+
+helm template app mein-chart | grep text:
+```
+
+Ganze Objekte nein: Gleiche Art und gleicher Name werden doppelt gerendert
+
+```
+cat > mein-chart/templates/doppelt.yaml <<'EOF'
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-app
+data:
+  text: "doppelt"
+EOF
+
+## Doppelte Objekte finden
+helm template app mein-chart | yq -N 'select(. != null) | .kind + "/" + .metadata.name' | sort | uniq -d
+```
+
+Was macht Helm damit? Ausprobieren und das Ergebnis ansehen
+
+```
+## darf-fehlschlagen
+helm install doppelt mein-chart -n umbrella-<dein-name>
+helm upgrade app mein-chart -n umbrella-<dein-name>
+kubectl get configmap app-app -n umbrella-<dein-name> -o jsonpath='{.data}'
+echo
+```
+
+Beobachtet mit Helm 4.3.3: `install` und `upgrade` laufen **ohne Fehler** durch. Nach dem `upgrade`
+stand in `app-app` der Text `doppelt`, der Stand des Herstellers war ueberschrieben, ohne Warnung.
+
+Verlasse dich nicht darauf, welches Objekt gewinnt: Jedes Objekt darf nur einmal vorkommen.
+
+### Aufraeumen
+
+```
+kubectl delete namespace umbrella-<dein-name>
 ```
 
 ## Helm - Fehleranalye
@@ -9762,6 +11898,368 @@ kubectl delete namespace crash-<dein-name>
 `137` heisst "jemand hat ihn erschossen" - meist `OOMKilled`, sonst die
 Liveness-Probe (steht dann in den Events).
 
+### Übung: Ephemeral Container startet, kann aber nicht alles - /proc/1 und --copy-to mit Kyverno (UID, runAsNonRoot)
+
+
+### Hintergrund
+
+Viele Anwendungen laufen auf schlanken Images (distroless, scratch). Dort gibt es
+keine Shell, kein `curl`, kein `dig`:
+
+```
+kubectl exec <pod> -- sh
+## -> executable file not found in $PATH
+```
+
+Mit einem **Ephemeral Container** haengt man zur Laufzeit einen zusaetzlichen
+Debug-Container in einen **laufenden** Pod, ohne ihn neu zu starten oder neu
+zu deployen. Der Debug-Container teilt sich das Netzwerk mit dem Pod
+(`localhost` funktioniert) und sieht mit `--target` auch die Prozesse der App.
+
+![Ephemeral Container und Kyverno](kubectl-examples/img/25-ephemeral-debug-kyverno.svg)
+
+#### Die Situation in dieser Uebung
+
+- Eine Kyverno-Policy erzwingt `runAsNonRoot: true`, auch fuer Debug-Container.
+- Das Debug-Image hat einen **numerischen** `USER` (hier 999), damit es die Policy besteht.
+- Die Anwendung laeuft mit einer **anderen UID** (hier 10001).
+
+Ergebnis: Der Debug-Container **startet**, aber einiges geht nicht.
+
+| Aktion | Mit UID 999 (andere UID als die App) | Loesung |
+|--------|--------------------------------------|---------|
+| `ps`, `curl localhost`, `dig`, `ss` | geht | - |
+| `cat /proc/1/environ` | `Permission denied` | Debug-Container mit **UID der App** starten |
+| `ls /proc/1/root/` (Dateien der App) | `Permission denied` | Debug-Container mit **UID der App** starten |
+| `kubectl debug --copy-to` | von Kyverno abgelehnt | `--profile=restricted --custom=...` |
+
+### Voraussetzung (Trainer)
+
+Kyverno muss im Cluster installiert sein. Falls nicht, als Trainer einmalig:
+
+```
+helm repo add kyverno https://kyverno.github.io/kyverno/
+helm repo update
+helm install kyverno kyverno/kyverno --version 3.7.2 -n kyverno --create-namespace \
+  --set global.image.registry=ghcr.io
+kubectl get pods -n kyverno
+```
+
+`global.image.registry=ghcr.io` holt die Images von GitHub statt von `reg.kyverno.io`
+(die Registry war beim Test zeitweise nicht erreichbar, 502/503).
+
+Hinweis: Ab Kyverno 1.20 werden `kyverno.io/v1` `Policy` und `ClusterPolicy` nicht
+mehr angenommen. Diese Uebung nutzt deshalb Kyverno 1.17 (Chart 3.7.2).
+
+Alle Pods in `kyverno` muessen `Running` sein.
+
+### Schritt 1: Vorbereitung
+
+```
+cd
+mkdir -p manifests
+cd manifests
+mkdir 25-debug-ephemeral-container-kyverno
+cd 25-debug-ephemeral-container-kyverno
+```
+
+```
+kubectl create namespace kyverno-debug-<dein-name>
+```
+
+### Schritt 2: Kyverno-Policy anlegen
+
+Die Policy gilt nur in eurem Namespace (`Policy`, nicht `ClusterPolicy`).
+
+```
+## vi 01-policy.yml
+apiVersion: kyverno.io/v1
+kind: Policy
+metadata:
+  name: require-run-as-nonroot
+spec:
+  validationFailureAction: Enforce
+  background: false
+  rules:
+    - name: run-as-non-root
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+                - Pod/ephemeralcontainers
+      validate:
+        message: "Alle Container (auch Ephemeral Container) muessen runAsNonRoot: true setzen."
+        pattern:
+          spec:
+            containers:
+              - securityContext:
+                  runAsNonRoot: true
+            =(ephemeralContainers):
+              - securityContext:
+                  runAsNonRoot: true
+```
+
+Wichtig ist `Pod/ephemeralcontainers` unter `kinds`. Ohne diese Zeile greift die Policy
+nicht beim Anhaengen eines Debug-Containers.
+
+```
+kubectl apply -f 01-policy.yml -n kyverno-debug-<dein-name>
+kubectl get policy -n kyverno-debug-<dein-name>
+```
+
+Es sollte `READY: True` angezeigt werden.
+
+Beim `apply` erscheint evtl. eine Warnung, dass der `kyverno-reports-controller` keine
+Rechte auf `Pod/ephemeralcontainers` hat. Sie ist fuer die Uebung harmlos.
+
+### Schritt 3: Anwendung ohne Shell deployen
+
+Die App ist ein statisches Go-Binary (`FROM scratch`): keine Shell, keine Tools.
+Sie laeuft mit der **UID 10001**. Das Passwort ist nur ein Uebungswert.
+
+```
+## vi 02-deployment.yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app
+  template:
+    metadata:
+      labels:
+        app: app
+    spec:
+      containers:
+        - name: app
+          image: hashicorp/http-echo:1.0
+          args:
+            - "-text=hallo aus dem Pod"
+          ports:
+            - containerPort: 5678
+          env:
+            - name: DB_PASSWORD
+              value: geheim123
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+```
+
+```
+kubectl apply -f 02-deployment.yml -n kyverno-debug-<dein-name>
+kubectl rollout status deploy/app -n kyverno-debug-<dein-name>
+kubectl get pods -n kyverno-debug-<dein-name>
+```
+
+Eine Shell gibt es nicht:
+
+```
+POD=$(kubectl get pod -n kyverno-debug-<dein-name> -l app=app -o jsonpath='{.items[0].metadata.name}')
+kubectl exec -n kyverno-debug-<dein-name> $POD -- sh
+```
+
+**Erwarteter Fehler:**
+```
+exec: "sh": executable file not found in $PATH
+```
+
+### Schritt 4: Debug-Container startet, aber mit anderer UID als die App
+
+`nicolaka/netshoot` ist ein Debug-Image mit `curl`, `dig`, `ss`, `ps` und mehr. Es startet
+eigentlich als root. Damit es die Policy besteht, wird es hier wie ein Image mit
+`USER 999` gestartet. Die UID wird per `--custom` angegeben (kubectl ab 1.31):
+
+```
+## vi debug-999.json
+{"securityContext": {"runAsUser": 999, "runAsNonRoot": true}}
+```
+
+```
+kubectl debug -n kyverno-debug-<dein-name> $POD -it --image=nicolaka/netshoot --target=app \
+  --profile=restricted --custom=debug-999.json --container=dbg-999 -- sh
+```
+
+Der Debug-Container **startet**. Im Debug-Container:
+
+```
+id -u
+ps -ef
+curl localhost:5678
+```
+
+**Erwartet:**
+- `id -u` zeigt `999`
+- `ps -ef` zeigt `/http-echo ...` als PID 1 (wegen `--target=app`)
+- `curl` zeigt `hallo aus dem Pod`
+
+Netzwerk und Prozessliste funktionieren also.
+
+### Schritt 5: Was nicht geht - /proc/1
+
+Weiter im Debug-Container:
+
+```
+cat /proc/1/environ
+ls /proc/1/root/
+exit
+```
+
+**Erwarteter Fehler:**
+```
+cat: can't open '/proc/1/environ': Permission denied
+ls: /proc/1/root/: Permission denied
+```
+
+Das ist **kein Kyverno-Problem**, sondern Linux: `/proc/<pid>/environ` und
+`/proc/<pid>/root` darf nur lesen, wer dieselbe UID wie der Prozess hat (oder
+`CAP_SYS_PTRACE`). Der Debug-Container laeuft als 999, die App als 10001.
+
+Auch `printenv DB_PASSWORD` im Debug-Container hilft nicht: Der Debug-Container hat
+seine eigene Umgebung. Die Variablen der App stehen nur in `/proc/1/environ`.
+
+### Schritt 6: Loesung - Debug-Container mit der UID der App
+
+Erst die UID der App herausfinden (hier ist sie im Manifest bekannt):
+
+```
+kubectl get pod $POD -n kyverno-debug-<dein-name> \
+  -o jsonpath='{.spec.containers[0].securityContext.runAsUser}{"\n"}'
+```
+
+Dann den Debug-Container mit genau dieser UID starten. `runAsNonRoot` bleibt erfuellt:
+
+```
+## vi debug.json
+{"securityContext": {"runAsUser": 10001, "runAsNonRoot": true}}
+```
+
+```
+kubectl debug -n kyverno-debug-<dein-name> $POD -it --image=nicolaka/netshoot --target=app \
+  --profile=restricted --custom=debug.json --container=dbg-uid -- sh
+```
+
+Im Debug-Container:
+
+```
+id -u
+cat /proc/1/environ | tr "\0" "\n" | grep DB_
+ls /proc/1/root/
+exit
+```
+
+**Erwartet:**
+- `id -u` zeigt `10001`
+- `/proc/1/environ` ist lesbar, `DB_PASSWORD` taucht auf
+- `/proc/1/root/` ist lesbar, darin liegt u.a. die Datei `http-echo` der App
+
+Ohne Aenderung an der Kyverno-Policy: Es ist nur die UID des Debug-Containers angepasst.
+
+### Schritt 7: Was nicht geht - kubectl debug --copy-to
+
+Mit `--copy-to` wird nicht der laufende Pod veraendert, sondern eine Kopie angelegt, in der
+der Debug-Container ein normaler Container ist.
+
+```
+kubectl debug -n kyverno-debug-<dein-name> $POD --copy-to=app-debug1 \
+  --image=nicolaka/netshoot --container=dbgcopy -- sleep 600
+```
+
+**Erwarteter Fehler:**
+```
+resource Pod/kyverno-debug-<dein-name>/app-debug1 was blocked due to the following policies
+
+require-run-as-nonroot:
+  run-as-non-root: 'validation error: ... failed at path /spec/containers/1/securityContext/runAsNonRoot/'
+```
+
+Das Standardprofil setzt keinen `securityContext`, der Container liefe als root.
+
+### Schritt 8: Loesung - copy-to mit Profil restricted und UID
+
+```
+kubectl debug -n kyverno-debug-<dein-name> $POD --copy-to=app-debug2 \
+  --profile=restricted --custom=debug.json --share-processes \
+  --image=nicolaka/netshoot --container=dbgcopy2 -- sleep 600
+```
+
+```
+kubectl get pods -n kyverno-debug-<dein-name>
+```
+
+**Erwartet:** `app-debug2` mit `2/2 Running`.
+
+### Schritt 9: Weitere Stolpersteine
+
+Zwei Fehler, die beim Debuggen mit Kyverno haeufig auftauchen:
+
+**a) Kein Profil, kein securityContext**
+
+```
+kubectl debug -n kyverno-debug-<dein-name> $POD -it --image=nicolaka/netshoot --target=app -- sh
+```
+
+Kyverno lehnt ab (`runAsNonRoot` fehlt), gleiche Policy-Meldung wie in Schritt 7. Nur der Pfad
+am Ende heisst hier `/spec/ephemeralContainers/<n>/securityContext/runAsNonRoot/`.
+
+**b) Profil restricted, aber das Image startet als root**
+
+```
+kubectl debug -n kyverno-debug-<dein-name> $POD -it --image=nicolaka/netshoot --target=app \
+  --profile=restricted --container=dbg-restricted -- id
+```
+
+Der Befehl haengt (mit Strg+C abbrechen). Der Grund:
+
+```
+kubectl get pod $POD -n kyverno-debug-<dein-name> \
+  -o jsonpath='{range .status.ephemeralContainerStatuses[*]}{.name}{" -> "}{.state}{"\n"}{end}'
+```
+
+```
+dbg-restricted -> {"waiting":{"message":"container has runAsNonRoot and image has non-numeric user (root), cannot verify user is non-root ...","reason":"CreateContainerConfigError"}}
+```
+
+Kyverno besteht, aber der Kubelet kann bei `runAsNonRoot` nur mit einer **numerischen UID**
+pruefen. Eigene Debug-Images deshalb mit numerischem User bauen, z.B. `USER 999` statt
+`USER root` oder `USER tekton`.
+
+Ein Ephemeral Container laesst sich nicht mehr entfernen. Er bleibt im Pod, bis der Pod
+ersetzt wird.
+
+### Aufraeumen
+
+```
+kubectl delete namespace kyverno-debug-<dein-name>
+```
+
+Trainer, nach der Uebung: Kyverno wieder entfernen.
+
+```
+helm uninstall kyverno -n kyverno
+kubectl delete namespace kyverno
+```
+
+### Zusammenfassung
+
+| Befehl | Ergebnis | Loesung |
+|--------|----------|---------|
+| `kubectl debug` ohne Profil | Von Kyverno abgelehnt | `--profile=restricted --custom=...` |
+| Debug-Container mit UID 999 (App: 10001) | startet, `ps`/`curl` gehen | - |
+| `/proc/1/environ`, `/proc/1/root` mit UID 999 | `Permission denied` | UID der App per `--custom` |
+| Debug-Container mit UID 10001 (UID der App) | `/proc/1/environ` und `/proc/1/root` lesbar | - |
+| `--copy-to` mit Standardprofil | Von Kyverno abgelehnt | `--profile=restricted --custom=...` |
+| `--copy-to` mit `--profile=restricted` und UID per `--custom` | Pod laeuft `2/2` | - |
+| `--profile=restricted` ohne UID, Image startet als root | Von Kyverno durchgelassen, nach ca. 15-20 s `CreateContainerConfigError` (Kubelet) | Numerische UID per `--custom` oder `USER` im Image |
+
 ## Kubernetes RBAC
 
 ### Kubernetes RBAC - was darf Traefik
@@ -9780,16 +12278,20 @@ Service Account -> Rolebinding/ClusterRolebinding -> ClusterRole/Role
 ### Schritte zur Analyse
 
 ```
-## wie ist das eingentlich beim ingress controller 
-## Welche ServiceAccount
+## Welcher Service Account wird vom pod verwendet 
+kubectl -n ingress describe deploy/traefik | grep "Service Account"
+## service account 
 kubectl -n ingress get sa traefik
+```
+
+
+```
 ## Wurde ClusterRole und Role verwendet - ClusterRole ist Serverweit 
 helm -n ingress get manifest traefik | grep -i -A 4 kind
 ## Das darf dieser Rolle 
 kubectl  get clusterrole traefik-ingress -o yaml
 ## Rolle wird mit User verknüpft, dadurch darf der User das, was die Rolle darf 
 kubectl get clusterrolebinding traefik-ingress -o yaml
-
 ```
 
 ## Weiter lernen 
@@ -9864,12 +12366,13 @@ The main difference relies on the moment when you want to configure storage. For
 ### Requirements:
 
   * Ein NFS-Server oder eine Storage mit NFS muss im Netz zur Verfügung stehen. 
+  * Die IP des NFS-Servers findest du im Training in der Datei `~/nfs-server-ip.txt`
 
 ### Step 1: Do the same with helm - chart 
 
 ```
 helm repo add csi-driver-nfs https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/master/charts
-helm upgrade --install csi-driver-nfs csi-driver-nfs/csi-driver-nfs --namespace kube-system --version 4.13.4 --reset-values 
+helm upgrade --install csi-driver-nfs csi-driver-nfs/csi-driver-nfs --namespace kube-system --version 4.13.6 --reset-values 
 ```
 
 ### Step 2: Storage Class 
@@ -9890,7 +12393,7 @@ metadata:
   name: nfs-csi
 provisioner: nfs.csi.k8s.io
 parameters:
-  server: 10.135.0.14
+  server: 10.135.0.7
   share: /var/nfs
 reclaimPolicy: Retain
 volumeBindingMode: Immediate
@@ -10021,6 +12524,369 @@ exit
 kubectl delete -f .
 ```
 
+Wegen `reclaimPolicy: Retain` bleiben das PV (Status `Released`) und das Verzeichnis auf dem NFS-Server liegen. Das PV räumt man bei Bedarf selbst weg:
+
+```
+kubectl get pv
+kubectl delete pv <pv-name>
+```
+
+
+### Teil 2: Verzeichnisname selbst bestimmen (dynamisch mit subDir)
+
+  * In Teil 1 heißt das Verzeichnis auf dem NFS-Server `pvc-<uid>`. Bei jedem neuen PVC entsteht ein neues.
+  * Mit dem Parameter `subDir` in der StorageClass bestimmen wir den Namen. Der Treiber legt das Verzeichnis automatisch an.
+  * Existiert das Verzeichnis schon, wird es mit seinem Inhalt weiterverwendet.
+  * `subDir` und die Variablen `${pvc.metadata.name}`, `${pvc.metadata.namespace}`, `${pv.metadata.name}` sind ein Feature des **csi-driver-nfs**, nicht von Kubernetes.
+
+#### Step 1: Variablen setzen 
+
+  * Nur die erste Zeile anpassen (deine Teilnehmernummer)
+  * Neues Terminal ? Dann diesen Block erneut ausführen.
+
+```
+NAME=tln1
+```
+
+```
+NFS_SERVER=$(cat ~/nfs-server-ip.txt)
+echo "$NAME $NFS_SERVER"
+mkdir -p ~/manifests/csi-named
+cd ~/manifests/csi-named
+```
+
+#### Step 2: StorageClass (nur Trainer, einmal je Cluster) 
+
+  * `\$` im Here-Document: `${pvc...}` soll unverändert in der Datei stehen, `${NFS_SERVER}` wird ersetzt.
+  * Eine StorageClass reicht für beliebig viele Verzeichnisse.
+
+```
+cat <<EOF > 01-storageclass.yaml
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: nfs-csi-named
+provisioner: nfs.csi.k8s.io
+parameters:
+  server: ${NFS_SERVER}
+  share: /var/nfs
+  subDir: \${pvc.metadata.namespace}-\${pvc.metadata.name}
+reclaimPolicy: Retain
+volumeBindingMode: Immediate
+EOF
+```
+
+```
+cat 01-storageclass.yaml
+kubectl apply -f 01-storageclass.yaml
+```
+
+#### Step 3: PersistentVolumeClaim 
+
+  * Die Teilnehmerkennung gehört in den Namen: Nutzen mehrere Cluster denselben NFS-Server, landen gleiche Namespace/PVC-Namen im selben Verzeichnis.
+
+```
+cat <<EOF > 02-pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: dyn-${NAME}
+spec:
+  storageClassName: nfs-csi-named
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Gi
+EOF
+```
+
+```
+kubectl apply -f 02-pvc.yaml
+kubectl wait --for=jsonpath='{.status.phase}'=Bound pvc/dyn-${NAME} --timeout=60s
+kubectl get pvc dyn-${NAME}
+```
+
+```
+## Wie heißt das Verzeichnis ? -> <namespace>-dyn-<name>
+PV=$(kubectl get pvc dyn-${NAME} -o jsonpath='{.spec.volumeName}')
+echo $PV
+kubectl get pv $PV -o jsonpath='{.spec.csi.volumeAttributes.subdir}{"\n"}'
+```
+
+#### Step 4: Pod 
+
+```
+cat <<EOF > 03-pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-dyn-${NAME}
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.23
+      command:
+        - "/bin/bash"
+        - "-c"
+        - echo "start \$(date)" >> /mnt/share/starts.txt; exec nginx -g 'daemon off;'
+      volumeMounts:
+        - name: share
+          mountPath: /mnt/share
+  volumes:
+    - name: share
+      persistentVolumeClaim:
+        claimName: dyn-${NAME}
+EOF
+```
+
+```
+kubectl apply -f 03-pod.yaml
+kubectl wait --for=condition=Ready pod/nginx-dyn-${NAME} --timeout=120s
+kubectl exec nginx-dyn-${NAME} -- cat /mnt/share/starts.txt
+```
+
+#### Step 5: Pod und PVC löschen 
+
+```
+kubectl delete -f 03-pod.yaml
+kubectl delete -f 02-pvc.yaml
+## STATUS: Released - altes PV und Verzeichnis bleiben (Retain)
+kubectl get pv $PV
+```
+
+#### Step 6: PVC und Pod neu anlegen 
+
+```
+kubectl apply -f 02-pvc.yaml -f 03-pod.yaml
+kubectl wait --for=condition=Ready pod/nginx-dyn-${NAME} --timeout=120s
+```
+
+```
+## neues PV, aber dasselbe Verzeichnis
+kubectl get pvc dyn-${NAME}
+## zwei Zeilen: die alten Daten sind noch da
+kubectl exec nginx-dyn-${NAME} -- cat /mnt/share/starts.txt
+```
+
+  * Anders als beim statischen PV (Teil 3) muss kein `claimRef` entfernt werden.
+
+#### Step 7: Cleanup 
+
+```
+kubectl delete -f 03-pod.yaml
+kubectl delete -f 02-pvc.yaml
+```
+
+```
+## die beiden PVs im Status Released löschen (nur deine)
+kubectl get pv -o jsonpath="{.items[?(@.spec.claimRef.name=='dyn-${NAME}')].metadata.name}" | xargs -r kubectl delete pv
+```
+
+  * Das Verzeichnis und die Daten bleiben auf dem NFS-Server.
+  * Achtung: Mit `reclaimPolicy: Delete` würde beim Löschen des PVC auch das benannte Verzeichnis gelöscht.
+
+### Teil 3: Vorhandenes Share wiederverwenden (statisches PV)
+
+  * In Teil 1 und 2 legt der Treiber das Verzeichnis selbst an (dynamische Provisionierung).
+  * Hier binden wir gezielt ein **bestehendes Share** mit festem Namen ein: `share-tln1`, `share-tln2` usw.
+  * So kommt ein neuer PVC (auch nach dem Löschen) wieder an dieselben Daten.
+
+#### Vorbereitung: nur Trainer (auf dem NFS-Server)
+
+  * Bei statischen PVs legt der Treiber das Verzeichnis **nicht** an. Es muss vorher existieren.
+
+```
+for i in $(seq 1 20); do mkdir -p /var/nfs/share-tln$i; done
+```
+
+#### Step 1: Variablen setzen 
+
+  * Nur die erste Zeile anpassen (deine Teilnehmernummer)
+  * Neues Terminal ? Dann diesen Block erneut ausführen.
+
+```
+NAME=tln1
+```
+
+```
+NFS_SERVER=$(cat ~/nfs-server-ip.txt)
+echo "$NAME $NFS_SERVER"
+mkdir -p ~/manifests/csi-share
+cd ~/manifests/csi-share
+```
+
+#### Step 2: PersistentVolume 
+
+```
+cat <<EOF > 01-pv.yaml
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-share-${NAME}
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  csi:
+    driver: nfs.csi.k8s.io
+    # muss je Volume im Cluster eindeutig sein
+    volumeHandle: share-${NAME}
+    volumeAttributes:
+      server: ${NFS_SERVER}
+      share: /var/nfs/share-${NAME}
+EOF
+```
+
+```
+cat 01-pv.yaml
+kubectl apply -f 01-pv.yaml
+## STATUS: Available
+kubectl get pv pv-share-${NAME}
+```
+
+#### Step 3: PersistentVolumeClaim 
+
+```
+cat <<EOF > 02-pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-share-${NAME}
+spec:
+  # "" = keine StorageClass, also keine dynamische Provisionierung
+  storageClassName: ""
+  # genau dieses PV nehmen
+  volumeName: pv-share-${NAME}
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Gi
+EOF
+```
+
+```
+kubectl apply -f 02-pvc.yaml
+## kann kurz dauern, direkt danach steht der PVC noch auf Pending
+kubectl wait --for=jsonpath='{.status.phase}'=Bound pvc/pvc-share-${NAME} --timeout=60s
+## STATUS: Bound
+kubectl get pvc pvc-share-${NAME}
+```
+
+#### Step 4: Pod 
+
+  * `\$` im Here-Document: Die Variable wird erst im Container ausgewertet, nicht beim Erstellen der Datei.
+
+```
+cat <<EOF > 03-pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-share-${NAME}
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.23
+      command:
+        - "/bin/bash"
+        - "-c"
+        - echo "start \$(date)" >> /mnt/share/starts.txt; exec nginx -g 'daemon off;'
+      volumeMounts:
+        - name: share
+          mountPath: /mnt/share
+  volumes:
+    - name: share
+      persistentVolumeClaim:
+        claimName: pvc-share-${NAME}
+EOF
+```
+
+```
+kubectl apply -f 03-pod.yaml
+kubectl wait --for=condition=Ready pod/nginx-share-${NAME} --timeout=120s
+kubectl exec nginx-share-${NAME} -- cat /mnt/share/starts.txt
+```
+
+#### Step 5: Pod und PVC löschen 
+
+  * Erst den Pod, dann den PVC. Solange ein Pod den PVC nutzt, bleibt der PVC im Status `Terminating`.
+
+```
+kubectl delete -f 03-pod.yaml
+kubectl delete -f 02-pvc.yaml
+## STATUS: Released - das PV ist noch da, die Daten auch
+kubectl get pv pv-share-${NAME}
+```
+
+#### Step 6: PVC neu anlegen -> bleibt Pending 
+
+```
+kubectl apply -f 02-pvc.yaml
+## STATUS: Pending
+kubectl get pvc pvc-share-${NAME}
+```
+
+  * Das PV merkt sich den alten PVC (`spec.claimRef`, inkl. dessen UID). Der neue PVC hat eine andere UID.
+
+```
+kubectl get pv pv-share-${NAME} -o jsonpath='{.spec.claimRef}{"\n"}'
+```
+
+#### Step 7: PV wieder freigeben 
+
+```
+kubectl patch pv pv-share-${NAME} --type=json -p='[{"op":"remove","path":"/spec/claimRef"}]'
+## kann etwas dauern (auf DOKS auch mal über 20 Sekunden)
+kubectl wait --for=jsonpath='{.status.phase}'=Bound pvc/pvc-share-${NAME} --timeout=120s
+## STATUS: Bound
+kubectl get pv pv-share-${NAME}
+kubectl get pvc pvc-share-${NAME}
+```
+
+#### Step 8: Sind die alten Daten noch da ? 
+
+```
+kubectl apply -f 03-pod.yaml
+kubectl wait --for=condition=Ready pod/nginx-share-${NAME} --timeout=120s
+## zwei Zeilen: erster und zweiter Pod
+kubectl exec nginx-share-${NAME} -- cat /mnt/share/starts.txt
+```
+
+#### Step 9: Cleanup 
+
+```
+kubectl delete -f 03-pod.yaml
+kubectl delete -f 02-pvc.yaml
+kubectl delete -f 01-pv.yaml
+```
+
+  * Die Dateien auf dem NFS-Server bleiben trotzdem erhalten. Wenn du Step 2 bis 4 erneut ausführst, sind sie wieder da.
+
+### PVC gelöscht: Was bleibt, was ist weg ?
+
+  * Entscheidend ist die `reclaimPolicy` (StorageClass bzw. `persistentVolumeReclaimPolicy` im PV).
+
+| Aktion | Retain | Delete (dynamisch erzeugtes PV) |
+|---|---|---|
+| Pod löschen | PVC, PV, Daten bleiben | PVC, PV, Daten bleiben |
+| PVC löschen: PV | bleibt (`Released`) | wird gelöscht |
+| PVC löschen: Daten | bleiben | werden gelöscht (Unterverzeichnis auf dem NFS-Server) |
+| Neuer PVC: dynamisch ohne `subDir` (Teil 1) | neues, leeres Volume | neues, leeres Volume |
+| Neuer PVC: dynamisch mit `subDir` (Teil 2) | altes Verzeichnis, Daten sind da | neues, leeres Verzeichnis |
+| Neuer PVC: statisches PV (Teil 3) | `Pending`, bis `claimRef` entfernt ist | - |
+
+  * Statisches PV mit `Delete`: In unserem Test (csi-driver-nfs 4.13.4) verschwand das PV, die Daten blieben, weil der Treiber den frei gewählten `volumeHandle` keinem Verzeichnis zuordnen kann. Darauf nicht verlassen: Wer Daten behalten will, nimmt `Retain`.
+  * Merke: Der Pod hat mit dem Löschen der Daten nichts zu tun. Es zählt, was mit dem **PVC** passiert.
+  * Die StorageClass `nfs-csi` aus Teil 1 hat `Retain`. Ohne Angabe ist der Default einer StorageClass `Delete`.
+  * Die `reclaimPolicy` eines vorhandenen PV kann man nachträglich ändern:
+
+```
+kubectl patch pv <pv-name> -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'
+```
 
 ### Reference:
 
@@ -10352,10 +13218,13 @@ Ein Summary enthält direkt **Perzentile**, allerdings:
 ### Achtung: Bitte kein Prometheus-Agent verwenden
 
 
+### Was dann ? 
+
+  * Nehmt den Operator von Prometheus 
+
 ### Warum ?
 
- * Coole Objekte wie PodMonitor, ServiceMonitor, PrometheusRules funktionieren
- * Das ist schlecht und macht Dein unnötig schwer.
+ * Coole Objekte wie PodMonitor, ServiceMonitor, PrometheusRules funktionieren nicht !
  * Dann musst du nämlich die alten ScrapeConfigs verwenden (IHHHHH !)
 
 ### Prometheus / Grafana Stack installieren
@@ -10638,7 +13507,7 @@ kubectl apply -f alertmanager-ingress.yml -n monitoring
 Der kube-prometheus-stack legt automatisch eine `Watchdog`-Alert an, die dauerhaft feuert - guter
 Beweis dafuer, dass die Alerting-Pipeline lebt:
 
-![Alertmanager mit der staendig aktiven Watchdog-Alert](screenshots/06-alertmanager.png)
+![Alertmanager mit der staendig aktiven Watchdog-Alert](prometheus-grafana/screenshots/06-alertmanager.png)
 
 ### Schritt 7: Zertifikate pruefen
 
@@ -10673,7 +13542,7 @@ curl -u admin:DEIN-PASSWORT -s -o /dev/null -w "%{http_code}" https://prometheus
 
 Ohne Auth kommt ein sauberes 401 direkt von der Traefik-Middleware (nicht von Prometheus selbst):
 
-![Prometheus ohne Basic-Auth: 401 Unauthorized von Traefik](screenshots/04-prometheus-401.png)
+![Prometheus ohne Basic-Auth: 401 Unauthorized von Traefik](prometheus-grafana/screenshots/04-prometheus-401.png)
 
 ```
 ## Alertmanager genauso testen:
@@ -10687,7 +13556,7 @@ https://grafana.<dein-name>.do.t3isp.de
 ## Login: admin / DEIN-PASSWORT
 ```
 
-![Grafana Login](screenshots/01-grafana-login.png)
+![Grafana Login](prometheus-grafana/screenshots/01-grafana-login.png)
 
 ### Hintergrund: Warum BasicAuth fuer Prometheus?
 
@@ -10767,7 +13636,7 @@ Wichtige Targets im kube-prometheus-stack:
 **Frage zum Nachdenken:** Wie weiss Prometheus, welche Pods es scrapen soll?
 → Antwort: ServiceMonitor CRDs (dazu spaeter mehr)
 
-![Prometheus Target health: alle Targets UP](screenshots/05-prometheus-targets.png)
+![Prometheus Target health: alle Targets UP](prometheus-grafana/screenshots/05-prometheus-targets.png)
 
 ### Schritt 2: /metrics direkt ansehen
 
@@ -10876,7 +13745,7 @@ Zeitraum oben rechts einstellen (z.B. **15m** fuer die letzten 15 Minuten).
 Der Graph zeigt den zeitlichen Verlauf - genau diese Daten fragt Grafana
 per PromQL ab und stellt sie als Dashboard dar.
 
-![Prometheus: PromQL-Query mit Graph-Ansicht](screenshots/08-prometheus-query-graph.png)
+![Prometheus: PromQL-Query mit Graph-Ansicht](prometheus-grafana/screenshots/08-prometheus-query-graph.png)
 
 ### Schritt 5: Labels verstehen
 
@@ -14314,7 +17183,7 @@ Taints auf dem Node vergeben sind.
 ## You will see a taint here 
 kubectl cordon n11
 kubectl cordon n111
-kubectl describe n111 | grep -i taint 
+kubectl describe node n111 | grep -i taint 
 ```
 
 
@@ -14325,7 +17194,7 @@ kubectl describe n111 | grep -i taint
 kubectl taint nodes n1 gpu=true:NoSchedule
 ```
 
-### Step 3
+#### Step 3
 
 ```
 cd 
@@ -14353,7 +17222,7 @@ spec:
 ```
 kubectl apply -f . 
 kubectl get po nginx-test-no-tol
-kubectl get describe nginx-test-no-tol
+kubectl describe po nginx-test-no-tol
 ```
 
 ### Step 4:
@@ -14875,6 +17744,133 @@ kubectl get volumeattachment
 ```
 
 **Force-Delete** hilft hier nicht beim Volume-Problem, sondern man muss das VolumeAttachment-Objekt oder den Node-Status addressieren.
+
+### Wie erkennt Kubernetes, dass ein Node ausgefallen ist?
+
+
+Der Node meldet sich aktiv per **Heartbeat** beim Control Plane. Bleibt die Meldung aus, markiert der Control Plane ihn als nicht erreichbar, sperrt ihn per Taint und plant seine Pods auf anderen Nodes neu.
+
+### Normalbetrieb: Heartbeats
+
+```mermaid
+flowchart LR
+    subgraph Node["Worker-Node"]
+        K["kubelet"]
+    end
+    subgraph CP["Control Plane"]
+        A["kube-apiserver / etcd<br/>Lease, Node.status"]
+        C["kube-controller-manager<br/>Node-Lifecycle-Controller"]
+    end
+    K -- "Lease erneuern, alle 10 s" --> A
+    K -- "NodeStatus, bei Änderung<br/>sonst alle 5 min" --> A
+    C -. "watch" .-> A
+```
+
+Der kubelet sendet zwei Arten von Heartbeats:
+
+| Heartbeat | Wo | Takt |
+|-----------|----|------|
+| **Lease** | Namespace `kube-node-lease` | ca. alle 10 s, sehr klein und billig |
+| **NodeStatus** | `Node.status` (Conditions wie `Ready`, `MemoryPressure`, `DiskPressure`) | bei Änderung, sonst spätestens alle 5 min |
+
+### Ablauf nach dem Ausfall
+
+```mermaid
+sequenceDiagram
+    participant N as Node (kubelet)
+    participant A as API-Server
+    participant C as Node-Lifecycle-Controller
+    participant S as Scheduler / ReplicaSet
+
+    N-xA: Heartbeats bleiben aus (t = 0)
+    Note over C: node-monitor-grace-period = 50 s
+    C->>A: Ready = Unknown (t ≈ 50 s)
+    C->>A: Taints setzen: unreachable / not-ready (NoExecute)
+    Note over S: Keine neuen Pods mehr auf diesen Node
+    Note over A: tolerationSeconds = 300 läuft ab
+    A->>S: Pods werden gelöscht (t ≈ 5 min 50 s)
+    S->>S: Pods auf gesunden Nodes neu erzeugen
+```
+
+1. **t = 0:** Der Node fällt aus (kubelet, VM oder Netzwerk). Es kommt kein Lease-Update mehr an.
+2. **t ≈ 50 s:** Die Grace Period (`--node-monitor-grace-period`, Standard 50 s ab Kubernetes 1.32, davor 40 s) ist abgelaufen. Der Node-Lifecycle-Controller im `kube-controller-manager` setzt `Ready` auf `Unknown`. `kubectl get nodes` zeigt `NotReady`.
+3. **Gleichzeitig:** Der Controller setzt die Taints
+   - `node.kubernetes.io/unreachable:NoExecute`
+   - `node.kubernetes.io/not-ready:NoExecute`
+4. **Ab dem Taint:** Der Scheduler platziert keine neuen Pods mehr auf dem Node.
+5. **t ≈ 5 min 50 s:** Jeder Pod hat automatisch eine Toleration für diese Taints mit `tolerationSeconds: 300`. Sie läuft 5 Minuten nach dem Taint ab. Dann werden die Pods gelöscht, und ReplicaSet bzw. Deployment erzeugen sie auf gesunden Nodes neu.
+
+### Wichtige Details
+
+- **StatefulSets** werden nicht automatisch verschoben. Kubernetes kann nicht wissen, ob der Pod noch läuft (Split-Brain-Gefahr). Hier hilft manuelles `kubectl delete pod --force` oder Node-Shutdown-Handling.
+- Die Wartezeit lässt sich pro Pod mit einer eigenen Toleration und kürzerem `tolerationSeconds` verkürzen:
+
+```yaml
+tolerations:
+  - key: node.kubernetes.io/unreachable
+    operator: Exists
+    effect: NoExecute
+    tolerationSeconds: 30
+  - key: node.kubernetes.io/not-ready
+    operator: Exists
+    effect: NoExecute
+    tolerationSeconds: 30
+```
+
+- In **Managed-Clustern (z. B. DOKS)** erkennt zusätzlich der Cloud-Controller-Manager, wenn die VM beim Provider nicht mehr existiert, und entfernt den Node sofort. Die 5-Minuten-Wartezeit entfällt dann.
+
+### Zum Nachvollziehen
+
+```bash
+## Heartbeats der Nodes ansehen
+kubectl get lease -n kube-node-lease
+
+## Conditions eines Nodes
+kubectl describe node <node> | grep -A8 Conditions
+
+## Taints eines Nodes
+kubectl get node <node> -o jsonpath='{.spec.taints}'
+```
+
+Ausfall simulieren:
+
+```bash
+## auf dem Worker-Node
+sudo systemctl stop kubelet
+
+## in einem zweiten Terminal
+kubectl get nodes -w
+```
+
+Nach ca. 50 s steht der Node auf `NotReady`, nach ca. 5 min 50 s werden die Pods neu geplant.
+
+### Messung im Cluster
+
+Nachgestellt auf einem kubeadm-Cluster (Kubernetes v1.37.2, CNI Antrea 2.7.0) mit 1 Control Plane und 2 Workern. Auf `k8s-tln1-w1` wurde der kubelet gestoppt, ein Deployment mit 4 Replicas lief verteilt auf beide Worker.
+
+| Zeit nach Stopp | Beobachtung |
+|-----------------|-------------|
+| 0 s | alle Nodes `Ready`, Leases werden erneuert |
+| ca. 47 s | `k8s-tln1-w1` ist `NotReady`, Taints `unreachable:NoSchedule` und `unreachable:NoExecute` gesetzt |
+| ca. 346 s | Pods von `w1` werden evakuiert, 4 Pods laufen auf `w2`, die alten stehen auf `Terminating` |
+
+Die Zeiten passen zu 50 s Grace Period plus 300 s `tolerationSeconds` (gemessen ab dem letzten Heartbeat, nicht ab dem Stopp).
+
+**1. Node erreichbar:** Leases aktuell, alle Nodes `Ready`
+
+![Node erreichbar](images/node-ausfall/1-node-erreichbar.png)
+
+**2. Node ausgefallen:** Lease von `w1` steht, `NotReady`, Taints gesetzt
+
+![Node NotReady](images/node-ausfall/2-node-notready.png)
+
+**3. Nach 5 Minuten:** Pods werden auf `w2` neu erzeugt
+
+![Pods evakuiert](images/node-ausfall/3-pods-evakuiert.png)
+
+**Zeitachse**
+
+![Zeitachse Node-Ausfall](images/node-ausfall/zeitachse.png)
 
 ## Datenbanken
 
@@ -19365,6 +22361,171 @@ nslookup 10.109.24.227
 ## name = svc-nginx.jochen.svc.cluster.local
 ```
 
+### Service, EndpointSlice und kube-proxy (inkl. Node-Ausfall)
+
+
+Wie ein Service-Request im Cluster tatsächlich bei einem Pod landet – und was passiert, wenn ein Node ausfällt.
+
+### 0. Der Ablauf Schritt für Schritt
+
+Von `kubectl apply` bis zum ersten Request, mit den beteiligten Komponenten und dem Node, auf dem jeder Pod landet:
+
+![Ablauf von kubectl apply bis zum ersten Request](/images/service-ablauf-erstellen.svg)
+
+### 1. Das Zusammenspiel
+
+![Service, EndpointSlice-Controller und kube-proxy](/images/service-endpointslice-kubeproxy-architektur.svg)
+
+| Komponente | Läuft wo | Aufgabe |
+|---|---|---|
+| **Service** | nur ein Objekt in der API (etcd) | Stabile virtuelle IP (ClusterIP) + Selector. Enthält selbst **keine** Pod-IPs. |
+| **EndpointSlice-Controller** | `kube-controller-manager` | Beobachtet Services und Pods. Legt zu jedem Service mit Selector EndpointSlices an (max. 100 Endpoints pro Slice) und hält sie aktuell. Pro Endpoint: Pod-IP, Node, Conditions `ready` / `serving` / `terminating`. |
+| **kube-proxy** | DaemonSet, auf **jedem** Node | Beobachtet Services + EndpointSlices per Watch und programmiert daraus lokale Regeln (iptables oder nftables; der IPVS-Modus ist deprecated, KEP-5495). |
+
+Ablauf:
+
+1. Du legst Deployment + Service an. Die API speichert beides in etcd.
+2. Der EndpointSlice-Controller sieht den neuen Service und die passenden Pods (per Watch).
+3. Er schreibt die EndpointSlice(s) mit allen **ready** Pod-IPs.
+4. kube-proxy auf jedem Node sieht die neue/geänderte Slice und baut seine Regeln um.
+5. Ein Client spricht die ClusterIP an. Die Regeln im Kernel (DNAT) wählen einen Endpoint aus. kube-proxy ist **nicht** im Datenpfad, er konfiguriert nur.
+
+> Der Service-Controller (Name im Titel „ServiceController“) ist etwas anderes: Der kümmert sich nur um `type: LoadBalancer` (Cloud-Loadbalancer anlegen). Für ClusterIP/Endpoints ist der **EndpointSlice-Controller** zuständig.
+
+#### Wie ordnet kube-proxy EndpointSlice und Service zu?
+
+![Zuordnung von Service und EndpointSlice in kube-proxy](/images/service-endpointslice-zuordnung.svg)
+
+- Die EndpointSlice trägt das Label `kubernetes.io/service-name: <service>`. Daraus und aus dem Namespace baut kube-proxy den Schlüssel `Namespace/Service`.
+- Service-Port und EndpointSlice-Port werden über den **Port-Namen** verbunden. Der Schlüssel in kube-proxy ist der `ServicePortName` (Namespace, Name, Port-Name, Protokoll).
+- Die **ClusterIP** kommt aus dem Service-Objekt, die **Pod-IPs** aus der EndpointSlice. kube-proxy beobachtet beides getrennt und führt es erst beim Erzeugen der Regeln zusammen.
+
+### 2. Node fällt aus – was passiert?
+
+![Zeitlicher Ablauf bei Node-Ausfall](/images/service-endpointslice-node-ausfall.svg)
+
+#### Was sind die „Heartbeats“ des Kubelets?
+
+Der Kubelet meldet sich auf zwei Wegen beim API-Server:
+
+| | Lease | Node-Status |
+|---|---|---|
+| **Objekt** | `Lease` (`coordination.k8s.io/v1`) im Namespace `kube-node-lease`, Name = Node-Name | `Node`-Objekt, Subresource `status` |
+| **Call** | `GET`, bei Bedarf `CREATE`, dann `UPDATE` (PUT) auf `/apis/coordination.k8s.io/v1/namespaces/kube-node-lease/leases/<node>` | `PATCH /api/v1/nodes/<node>/status` |
+| **Inhalt** | im Wesentlichen `spec.renewTime`, dazu `leaseDurationSeconds: 40` | Conditions (Ready, MemoryPressure, DiskPressure, PIDPressure), Kapazität/Allocatable, Adressen, Node-Info, Images |
+| **Takt** | alle 10 s (0,25 × 40 s) | Prüfung alle 10 s, gepatcht wird nur bei Änderung oder nach `NodeStatusReportFrequency` (Default 5 min) |
+| **Zweck** | billiger Heartbeat (winziges Objekt) | vollständiger Zustand des Nodes |
+
+Bleiben die Updates aus, läuft beim Node-Lifecycle-Controller die `node-monitor-grace-period` (50 s) ab, und der Node wird `Ready=Unknown`. Ob der Controller genau Lease und Status kombiniert auswertet, ist hier nicht im Code geprüft.
+
+#### Wie erkennt der Node-Lifecycle-Controller den Ausfall?
+
+![Node-Lifecycle-Controller: Lease beobachten, Node-Status und Taints setzen](/images/service-node-lifecycle-controller.svg)
+
+Kurz gefasst (nach `node_lifecycle_controller.go`):
+
+1. Der **kubelet** schreibt alle 10 s die Lease seines Nodes (`UPDATE`, `spec.renewTime`).
+2. Der Node-Lifecycle-Controller hat einen **Lease-Informer** (Watch auf Leases). Sobald eine neuere `renewTime` ankommt, merkt er sich seinen **eigenen** Zeitpunkt („probeTimestamp“). Er vergleicht nie die Uhr des Kubelets mit seiner eigenen.
+3. Alle 5 s (`node-monitor-period`) prüft er: „now − probeTimestamp > 50 s?“ (`now` = aktuelle Uhrzeit des Controllers) (`node-monitor-grace-period`).
+4. Wenn ja: Node-Status `Ready` (und Memory-/Disk-/PIDPressure) auf `Unknown`, `unreachable`-Taints am Node, Pods des Nodes auf `Ready=False`.
+5. Alles Weitere passiert per Watch bei anderen Controllern (EndpointSlice-Controller, Taint-Eviction-Controller).
+
+Leases ansehen (zum Kopieren; auf einem Cluster mit `kubectl`-Zugriff):
+
+```bash
+## alle Node-Leases (eine pro Node)
+kubectl get leases -n kube-node-lease
+
+## eine Lease komplett: renewTime, leaseDurationSeconds, holderIdentity
+kubectl get lease <node-name> -n kube-node-lease -o yaml
+
+## nur Name, letzte Erneuerung und Dauer, alle Nodes
+kubectl get leases -n kube-node-lease \
+  -o custom-columns=NODE:.metadata.name,RENEW:.spec.renewTime,DAUER_S:.spec.leaseDurationSeconds
+
+## live beobachten: renewTime ändert sich etwa alle 10 s
+watch -n 2 "kubectl get leases -n kube-node-lease -o custom-columns=NODE:.metadata.name,RENEW:.spec.renewTime"
+
+## Zustand und Taints des Nodes dazu
+kubectl get node <node-name> -o jsonpath='{.spec.taints}{"\n"}'
+kubectl describe node <node-name> | grep -A6 -E "Taints|Conditions"
+```
+
+#### Welche Controller sind beteiligt?
+
+„Node-Controller“ aus älteren Büchern und Docs ist heute auf mehrere Controller aufgeteilt:
+
+| Controller | Läuft in | Aufgabe beim Node-Ausfall |
+|---|---|---|
+| **Node-Lifecycle-Controller** (`pkg/controller/nodelifecycle`) | kube-controller-manager | Erkennt fehlende Lease/Heartbeat, setzt Node `Ready=Unknown`, setzt die Taints `unreachable`/`not-ready` und markiert die Pods des Nodes als nicht ready. |
+| **Taint-Eviction-Controller** (`pkg/controller/tainteviction`) | kube-controller-manager | Löscht Pods (`Pod.Delete`), wenn `tolerationSeconds` für einen `NoExecute`-Taint abgelaufen ist (Default 300 s). |
+| **EndpointSlice-Controller** | kube-controller-manager | Setzt `ready=false` bzw. `terminating=true` am Endpoint, entfernt ihn, sobald das Pod-Objekt weg ist. |
+| **Cloud-Node-Lifecycle-Controller** | cloud-controller-manager | Nur bei Cloud-Providern (z. B. DOKS): löscht das Node-Objekt, wenn die VM nicht mehr existiert. Danach räumt der Pod-GC die Pods ab (früher als 5 min). |
+| **Node-IPAM-Controller** | kube-controller-manager | Verteilt Pod-CIDRs, hat mit dem Ausfall nichts zu tun. |
+
+#### Historie: vom „Node-Controller“ zu mehreren Controllern
+
+Früher gab es einen einzigen **Node-Controller** (`pkg/controller/node`). Er machte CIDR-Verwaltung, Überwachung des Node-Status und Pod-Eviction in einem Prozess und löschte außerdem Nodes, die beim Cloud-Provider nicht mehr existieren. Aufgeteilt wurde er schrittweise:
+
+| Zeitpunkt | Änderung | Beleg |
+|---|---|---|
+| 2017-10 | Split in **Node-Lifecycle-** und **Node-IPAM-Controller**. Motivation laut Commit: Cloud-Provider-Abhängigkeit aus dem Node-Controller entfernen. | Commit `9187b343e` in kubernetes/kubernetes |
+| 2018-10 | Löschlogik für Nodes, die in der Cloud nicht mehr existieren, zwischen Node-Lifecycle- und Cloud-Node-Controller zusammengeführt. | Commit `5329f0966` |
+| 2020-05 | Cloud-Node-Lifecycle-Controller nach `k8s.io/cloud-provider` verschoben, damit externe Cloud-Provider ihn nutzen können. | Commit `41dc075a8` |
+| 2023-07 | **Taint-Eviction-Controller** aus dem Node-Lifecycle-Controller herausgelöst (vorher „TaintManager“). Beta v1.29, Stable v1.34. Ziel: Separation of Concerns, Wartbarkeit, austauschbare Eviction. | KEP-3902, Commit `ccda2d6fd` |
+
+Die Cloud-Aufgaben des alten Node-Controllers beschreibt KEP-2392 (cloud-controller-manager). Quellen: `kubernetes/kubernetes` (Git-Verlauf) und `kubernetes/enhancements` (KEP-2392, KEP-3902).
+
+#### Korrektur zur Annahme „EndpointSlice verschwindet“
+
+Die EndpointSlice **verschwindet nicht**, wenn ein Node ausfällt. Es ändert sich der **Endpoint-Eintrag darin**:
+
+| Zeitpunkt | Zustand des Endpoints von Pod 2 | Wirkung |
+|---|---|---|
+| Node stirbt bis ~50 s | `ready: true` (API weiß noch nichts) | Requests an Pod 2 laufen in Timeouts |
+| ab ~50 s | `ready: false` | kube-proxy entfernt Pod 2 aus den Regeln, Traffic wieder gesund |
+| ab ~5 min 50 s | `terminating: true`, `ready: false` | Pod wird evicted, Ersatz-Pod startet anderswo |
+| Pod-Objekt endgültig weg | Eintrag aus der Slice entfernt | Slice enthält nur noch die gesunden Pods |
+
+Die Slice an sich wird nur gelöscht, wenn der Service gelöscht wird (oder der Controller überzählige Slices zusammenführt). Hat ein Service gar keine Endpoints mehr, bleibt eine **leere** Slice bestehen.
+
+#### Was kube-proxy dabei tut
+
+- Er reagiert **nur auf die Änderung in der EndpointSlice**. Er prüft die Nodes oder Pods nicht selbst.
+- Sobald `ready=false` ankommt (typisch 1–2 s später), wird der Endpoint aus der Regelkette entfernt.
+- Hat ein Service **keinen** ready Endpoint mehr, installiert kube-proxy eine REJECT-Regel: Clients bekommen sofort „Connection refused“ statt eines Timeouts.
+- Bestehende TCP-Verbindungen zum toten Pod hängen, bis Retries/Timeouts greifen (conntrack). Das ist eine Eigenheit des Datenpfads, kein kube-proxy-Fehler.
+
+#### Konsequenzen für die Praxis
+
+- **Die ~50 s Blindflug sind der teure Teil.** Readiness-Probes helfen hier nicht, weil sie vom kubelet auf dem toten Node ausgeführt werden. Die Verkleinerung geht über `node-monitor-grace-period` (Control-Plane) oder schnellere Heartbeats, hat aber Nebenwirkungen (Flapping).
+- **Clients brauchen Timeouts und Retries.** Sonst hängen Requests in den ersten 50 s.
+- **`tolerationSeconds` anpassen**, wenn 5 min bis zum Ersatz-Pod zu lang sind (z. B. 30–60 s für zustandslose Apps).
+- **Mehrere Replicas auf verschiedenen Nodes** (topologySpreadConstraints / Anti-Affinity), sonst gibt es nach dem Ausfall keinen gesunden Endpoint.
+- **StatefulSets:** Das Pod-Objekt des toten Nodes bleibt nach der Eviction im Status Terminating bestehen, solange das kubelet das Löschen nicht bestätigt. Solange es existiert, gibt es keinen Ersatz-Pod mit demselben Namen (Schutz vor zwei Pods mit gleicher Identität). Nötig ist manuelles Eingreifen: `kubectl delete pod --force`, Node-Objekt löschen oder Taint `node.kubernetes.io/out-of-service` setzen (dann räumt der Pod-GC-Controller die Terminating-Pods ab).
+
+
+
+### 3. Beobachten in der Übung
+
+```bash
+## Service, Slice und Endpoints ansehen
+kubectl get svc,endpointslice -l kubernetes.io/service-name=<svc-name>
+kubectl get endpointslice <slice> -o yaml   # conditions.ready/serving/terminating
+
+## Node-Ausfall beobachten (zweites Terminal)
+kubectl get nodes -w
+kubectl get endpointslice -l kubernetes.io/service-name=<svc-name> -o yaml -w
+
+## Regeln auf dem Node ansehen (iptables-Modus)
+sudo iptables-save -t nat | grep <svc-name>
+
+## kube-proxy-Modus prüfen
+kubectl -n kube-system get cm kube-proxy -o yaml | grep -i mode
+```
+
+Hinweis: Auf **DOKS** (Managed Kubernetes) ist die Control-Plane fremdverwaltet. Die Timeouts oben sind die Upstream-Defaults. Bei Cilium als CNI mit `kubeProxyReplacement` übernimmt Cilium die Rolle von kube-proxy, das Prinzip (Watch auf EndpointSlices) bleibt gleich.
+
 ### Kubernetes Firewall / Cilium Calico
 
 
@@ -19554,6 +22715,9 @@ kubectl label namespace default istio-injection=enabled
 
 ```
 KURZ=jm
+```
+
+```
 kubectl create ns policy-demo-$KURZ 
 ```
 
@@ -21484,9 +24648,25 @@ kubectl run podtest --rm -ti --image busybox -- /bin/sh
 kubectl run ephemeral-demo --image=registry.k8s.io/pause:3.1 --restart=Never
 kubectl exec -it ephemeral-demo -- sh
 
-kubectl debug -it ephemeral-demo --image=ubuntu --target=<container-name>
+## Variante - sieht nur prozesse von nicolaka/netshoot 
+kubectl debug -it ephemeral-demo --image=nicolaka/netshoot --profile=netadmin
 
 ```
+
+```
+## Im Container  tcpdump starten
+tcpdump -i eth0
+STRG+C
+exit
+```
+
+```
+## --target=<name-des-containers>
+## mit run hat der container den gleichen namen wie der pod
+## mit --profile=sysadmin auch zugriff aufs host-system -> /host 
+kubectl debug -it ephemeral-demo --image=nicolaka/netshoot --target=ephemeral-demo  --profile=netadmin
+```
+
 
 ### Beispiel 1b: Walkthrough Debug Container with apple-app 
 
@@ -22421,316 +25601,6 @@ docker container ls
 
 ## AWS
 
-### External Secrets Operator (ESO) mit AWS Secrets Manager + KMS einrichten
-
-
-### Hintergrund
-
-Secrets liegen zentral in **AWS Secrets Manager** (dort automatisch durch **AWS KMS**
-verschlüsselt). Der **External Secrets Operator (ESO)**
-läuft als Controller im Cluster, holt sich die aktuellen Werte über eine eng begrenzte
-IAM-Rolle und legt daraus ein ganz normales Kubernetes-`Secret` an.
-
-![Setup-Ablauf ESO + AWS Secrets Manager](img/04-eso-setup-ablauf.svg)
-
-Die im Git-Manifest sichtbaren Ressourcen (`SecretStore`, `ExternalSecret`) enthalten
-**nie** den Secret-Wert selbst — nur den Namen/ARN des AWS-Secrets.
-
----
-
-### 1. AWS-Seite (einmalig, i.d.R. vom Cluster-Admin)
-
-#### Abkürzungen kurz erklärt
-
-| Kürzel | Bedeutung | Einfach gesagt |
-|---|---|---|
-| **IAM** | Identity and Access Management | AWS-Bereich, der regelt: wer darf was |
-| **Policy** | — | Ein Zettel mit genau einer Erlaubnis ("darf X lesen") |
-| **Role** (Rolle) | — | Ein "Ausweis", den man sich vorübergehend ausleihen kann |
-| **ARN** | Amazon Resource Name | Die eindeutige "Adresse" einer AWS-Ressource (wie eine IBAN) |
-| **OIDC** | OpenID Connect | Standard, mit dem sich der Kubernetes-Cluster bei AWS ausweisen kann |
-| **IRSA** | IAM Roles for Service Accounts | Verfahren: ein Kubernetes-ServiceAccount bekommt eine IAM-Rolle geliehen |
-| **STS** | Security Token Service | AWS-Dienst, der kurzlebige "Eintrittskarten" (Tokens) ausstellt |
-| **JWT** | JSON Web Token | Ein digital signierter, fälschungssicherer "Ausweis" als Text |
-
-Die kurze Version: **Policy = was darf man**, **Role = wer darf es sich ausleihen**,
-**IRSA/OIDC/STS/JWT = wie das Ausleihen technisch funktioniert**, ohne dass irgendwo
-ein Passwort oder Access-Key gespeichert werden muss.
-
-#### 1.1 Secret in Secrets Manager anlegen
-
-```
-aws secretsmanager create-secret \
-  --name prod/db-credentials \
-  --secret-string '{"username":"app","password":"s3cr3t"}'
-```
-
-#### 1.2 IAM Policy — Zugriff nur auf genau dieses Secret
-
-**Warum überhaupt eine Policy?** Ohne Erlaubnis darf niemand in AWS irgendetwas lesen —
-auch ESO nicht. Die Policy ist die Erlaubnis, aber bewusst so eng wie möglich geschnitten:
-Sie erlaubt **nur** `GetSecretValue` (lesen, nicht ändern) und **nur** für die ARN
-(die "Adresse") von genau diesem einen Secret. Geht die Policy verloren oder wird sie
-missbraucht, ist der Schaden auf dieses eine Secret begrenzt — nicht auf ganz AWS.
-
-**Warum der Name `eso-prod-db-credentials`?** Reine Konvention, aber eine hilfreiche:
-`eso-` zeigt, wer die Policy nutzt (der External Secrets Operator), `prod-db-credentials`
-zeigt, für welches Secret sie gilt. Wer in der AWS-Konsole später 50 Policies sieht,
-findet die richtige auf einen Blick — der Name selbst hat keine technische Funktion.
-
-**Was ist die ARN in der `Resource`-Zeile?** Die eindeutige "Adresse" des Secrets in AWS —
-siehe Aufbau unten. Wichtig: AWS hängt beim Anlegen automatisch 6 Zufallszeichen an den
-Namen an, deshalb steht am Ende ein Wildcard (`-*`).
-
-![Aufbau einer Secrets-Manager-ARN](img/05-secret-arn-aufbau.svg)
-
-```
-## vi 01-eso-iam-policy.json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Action": ["secretsmanager:GetSecretValue"],
-      "Resource": "arn:aws:secretsmanager:eu-central-1:123456789012:secret:prod/db-credentials-*"
-    }
-  ]
-}
-```
-
-```
-aws iam create-policy \
-  --policy-name eso-prod-db-credentials \
-  --policy-document file://01-eso-iam-policy.json
-```
-
-#### 1.3 IAM-Rolle für IRSA (IAM Roles for Service Accounts)
-
-**Warum reicht die Policy allein nicht?** Eine Policy ist nur der Erlaubnis-Zettel —
-irgendjemand muss ihn sich aber "anziehen" können. Das ist die **Rolle**: Sie bekommt
-die Policy angeheftet und kann dann von jemandem zeitweise übernommen ("assumed")
-werden. Der ESO-Pod im Cluster bekommt so, ohne je ein Passwort zu besitzen, für kurze
-Zeit genau diese eine Berechtigung geliehen.
-
-**Warum eine eigene Rolle statt eines gespeicherten Access Keys?** Ein Access Key ist
-ein dauerhaftes Geheimnis, das irgendwo liegt und gestohlen werden kann. Die Rolle
-dagegen wird über **IRSA** genutzt: Der ServiceAccount im Cluster weist sich über den
-**OIDC**-Provider des Clusters bei AWS aus, AWS fragt seinen **STS**-Dienst, der ein
-kurzlebiges **JWT** ("digitaler Ausweis mit Ablaufdatum") ausstellt. Kein Passwort,
-keine Datei, nichts, was dauerhaft irgendwo liegt und geklaut werden könnte.
-
-**Warum genau dieser Name/Bedingung in der Trust Policy?** Die Trust Policy regelt
-**wer** die Rolle überhaupt anziehen darf. Die `Condition` unten schränkt das auf
-**genau einen** ServiceAccount ein (`system:serviceaccount:<namespace>:<name>`).
-Ohne diese Einschränkung könnte theoretisch jeder Pod im Cluster versuchen, sich diese
-Rolle zu leihen — die Bedingung ist also die eigentliche Absicherung, nicht nur Formsache.
-Namespace und Name müssen dabei exakt zum ServiceAccount aus Schritt 2.2 passen, sonst
-schlägt das Ausleihen fehl.
-
-```
-## vi 02-eso-trust-policy.json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Principal": {
-        "Federated": "arn:aws:iam::123456789012:oidc-provider/oidc.eks.eu-central-1.amazonaws.com/id/EXAMPLE1234"
-      },
-      "Action": "sts:AssumeRoleWithWebIdentity",
-      "Condition": {
-        "StringEquals": {
-          "oidc.eks.eu-central-1.amazonaws.com/id/EXAMPLE1234:sub": "system:serviceaccount:external-secrets:eso-aws-sa"
-        }
-      }
-    }
-  ]
-}
-```
-
-```
-aws iam create-role \
-  --role-name eso-prod-db-credentials \
-  --assume-role-policy-document file://02-eso-trust-policy.json
-
-aws iam attach-role-policy \
-  --role-name eso-prod-db-credentials \
-  --policy-arn arn:aws:iam::123456789012:policy/eso-prod-db-credentials
-```
-
-#### FAQ: Brauche ich eine eigene Rolle pro Pod?
-
-**Nein.** Die Rolle hängt am **ServiceAccount**, nicht am einzelnen Pod. Alle Replicas
-eines Deployments teilen sich denselben ServiceAccount — 100 Pod-Replicas brauchen also
-nicht 100 Rollen, sondern genau eine.
-
-Wichtig: In diesem Setup hängt die Rolle sogar am ServiceAccount des **ESO-Controllers**
-selbst — ESO ruft AWS auf, nicht die Anwendungs-Pods direkt.
-
-Bei mehreren Anwendungen/Teams mit unterschiedlichen Secrets gibt es zwei Muster:
-
-| Muster | Vorteil | Nachteil |
-|---|---|---|
-| Eine gemeinsame Rolle für ESO, Policy erlaubt mehrere Secret-ARNs | Einfach aufzusetzen | Weniger strenge Trennung zwischen Teams |
-| Eine Rolle pro Team/Namespace, jeweils eigener `SecretStore` + eigener ServiceAccount | Team A kommt nicht an Secrets von Team B | Mehr Rollen/Policies zu pflegen |
-
-Faustregel: Die Granularität richtet sich nach **wer darf was sehen**, nicht nach der
-Anzahl der Pods.
-
----
-
-### 2. Kubernetes-Seite
-
-#### 2.1 External Secrets Operator per Helm installieren
-
-```
-helm repo add external-secrets https://charts.external-secrets.io
-helm repo update
-
-helm install external-secrets external-secrets/external-secrets \
-  --namespace external-secrets \
-  --create-namespace \
-  --wait
-```
-
-Das installiert den Operator **und** die CRDs `SecretStore`, `ClusterSecretStore` und
-`ExternalSecret` (`apiVersion: external-secrets.io/v1`).
-
-#### 2.2 ServiceAccount mit IRSA-Annotation
-
-```
-## vi 03-eso-serviceaccount.yml
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: eso-aws-sa
-  namespace: external-secrets
-  annotations:
-    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/eso-prod-db-credentials
-```
-
-```
-kubectl apply -f 03-eso-serviceaccount.yml
-```
-
-#### 2.3 SecretStore — Verbindung zu AWS Secrets Manager
-
-```
-## vi 04-eso-secretstore.yml
-apiVersion: external-secrets.io/v1
-kind: SecretStore
-metadata:
-  name: aws-secretsmanager
-  namespace: external-secrets
-spec:
-  provider:
-    aws:
-      service: SecretsManager
-      region: eu-central-1
-      auth:
-        jwt:
-          serviceAccountRef:
-            name: eso-aws-sa
-```
-
-```
-kubectl apply -f 04-eso-secretstore.yml
-kubectl get secretstore -n external-secrets
-```
-
-#### 2.4 ExternalSecret — welches Secret, wie oft, wohin
-
-```
-## vi 05-eso-externalsecret.yml
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
-  name: db-credentials
-  namespace: external-secrets
-spec:
-  refreshInterval: 1h
-  secretStoreRef:
-    name: aws-secretsmanager
-    kind: SecretStore
-  target:
-    name: db-credentials
-    creationPolicy: Owner
-  data:
-    - secretKey: DB_USERNAME
-      remoteRef:
-        key: prod/db-credentials
-        property: username
-    - secretKey: DB_PASSWORD
-      remoteRef:
-        key: prod/db-credentials
-        property: password
-```
-
-```
-kubectl apply -f 05-eso-externalsecret.yml
-kubectl get externalsecret -n external-secrets
-kubectl get secret db-credentials -n external-secrets -o yaml
-```
-
-#### Was passiert dabei genau? (Laufzeit-Ablauf)
-
-Der `kubectl apply` oben stößt im Hintergrund mehrere Schritte an, bis das
-Kubernetes-`Secret` tatsächlich existiert:
-
-![Ablauf ExternalSecret bis Kubernetes Secret](img/06-externalsecret-laufzeit-ablauf.svg)
-
-Kurz gesagt: ESO merkt sich nichts dauerhaft selbst — bei jedem `refreshInterval`
-holt es sich den Wert frisch aus AWS und gleicht das Kubernetes-`Secret` ab.
-
----
-
-### 3. Im Pod nutzen (env / envFrom)
-
-Ab hier ist es ein ganz normales Kubernetes-`Secret` — die Wege aus der
-[Credentials-Übersicht](#credentials-in-kubernetes-verwenden---welche-moeglichkeiten-gibt-es) gelten unverändert:
-
-```
-## vi 06-eso-demo-pod.yml
-apiVersion: v1
-kind: Pod
-metadata:
-  name: eso-demo
-  namespace: external-secrets
-spec:
-  containers:
-  - name: demo
-    image: nginx
-    envFrom:
-    - secretRef:
-        name: db-credentials
-```
-
-```
-kubectl apply -f 06-eso-demo-pod.yml
-kubectl exec eso-demo -n external-secrets -- env | grep DB_
-```
-
----
-
-### Aufräumen
-
-```
-kubectl delete namespace external-secrets
-aws iam detach-role-policy --role-name eso-prod-db-credentials --policy-arn arn:aws:iam::123456789012:policy/eso-prod-db-credentials
-aws iam delete-role --role-name eso-prod-db-credentials
-aws iam delete-policy --policy-arn arn:aws:iam::123456789012:policy/eso-prod-db-credentials
-aws secretsmanager delete-secret --secret-id prod/db-credentials --force-delete-without-recovery
-```
-
-### Kurz zusammengefasst
-
-| Ressource | apiVersion / Tool | Zweck |
-|---|---|---|
-| Helm Chart `external-secrets/external-secrets` | Helm Repo `https://charts.external-secrets.io` | Installiert Operator + CRDs |
-| `ServiceAccount` mit `eks.amazonaws.com/role-arn` | Kubernetes | IRSA-Bindung an IAM-Rolle |
-| `SecretStore` | `external-secrets.io/v1` | Verbindung zu AWS Secrets Manager |
-| `ExternalSecret` | `external-secrets.io/v1` | Welches AWS-Secret → welches K8s-Secret |
-
 ### ESO mit AWS Secrets Manager - Secret als Volume-Mount
 
 
@@ -23069,7 +25939,7 @@ Er stellt sicher, dass Container in einem Pod ausgeführt werden.
 ### General 
 
 ```
-kubernetes itself has not convenient way of doing specific stuff like 
+kubernetes itself has no convenient way of doing specific stuff like 
 creating the kubernetes cluster.
 
 So there are other tools/distri around helping you with that.
@@ -23628,6 +26498,13 @@ kubectl get deploy --show-labels
 
 ```
 
+### Zu den nodes 
+
+```
+kubectl get nodes
+kubectl get nodes -o wide
+```
+
 
 
 ### Zu den Pods 
@@ -23736,6 +26613,13 @@ kubectl get pods
 kubectl describe pods testpod 
 ```
 
+### Aufräumen 
+
+```
+kubectl delete po testpod nginx 
+pod "nginx" deleted f
+```
+
 ### Ref:
 
   * https://kubernetes.io/docs/reference/generated/kubectl/kubectl-commands#run
@@ -23761,8 +26645,6 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: nginx-static-web
-  labels:
-    webserver: nginx
 spec:
   containers:
   - name: web
@@ -23816,7 +26698,6 @@ spec:
       tier: frontend
   template:
     metadata:
-      name: template-nginx-replica-set
       labels:
         tier: frontend
     spec:
@@ -25890,6 +28771,8 @@ kubectl delete ns policy-demo<tln>
 ### Warum ? (Dev/Ops)
 
 
+### Basis 
+
 ```
 Ein Paket für alle Komponenten
 Einfaches Installieren, Updaten und deinstallieren
@@ -25898,6 +28781,14 @@ Feststehende Struktur
 Versionierung (jedes Chart hat ein Version)
 In meinem Kubernetes-Cluster kann ich sehen, welche Version des Charts/der Charts installiert wurde
 Ein Chart für viele Kunden und für viele Umgebungen (Chart und passe das mit Konfigurationswerten an)
+```
+
+### Logik in templates 
+
+```
+Helm verwendet templates, in den PLatzhalter drin sind
+Daraus am Ende bei ausführung helm install manifeste, die an den kube-api-server geschickt werden
+Ich habe die Möglichkeit in diese Platzhalter Logik einzubauen (z.B. wenn diese Konfig-Wert "soundso" ist, dann mache xy )
 ```
 
 ### Grundlagen / Aufbau / Verwendung (Dev/Ops)
@@ -27137,6 +30028,326 @@ http://localhost:8001/api/v1/namespaces/kube-system/services/https:kubernetes-da
 ## Jetzt kannst Du Dich einloggen - verwende das Token von oben, dass Du ins clipboard kopiert hast. 
 ```
 
+### Headlamp installieren (Basic Auth mit Traefik, Let's Encrypt)
+
+
+### Hintergrund
+
+Headlamp ist eine Web-Oberflaeche fuer Kubernetes. In dieser Anleitung:
+
+| Baustein | Aufgabe |
+|----------|---------|
+| Ingress (Traefik) | Zugriff von aussen |
+| Middleware basicAuth | Benutzer und Passwort |
+| cert-manager | Zertifikat von Let's Encrypt |
+| ServiceAccount mit view | Headlamp darf nur lesen |
+| NetworkPolicy | Nur Traefik erreicht Headlamp |
+
+Headlamp meldet sich selbst mit seinem ServiceAccount an (`unsafeUseServiceAccountToken`).
+Ein zusaetzliches Token-Login geht nicht zusammen mit Basic Auth:
+Beide verwenden den Header `Authorization`.
+
+**Wichtig:** Wer das Passwort kennt, hat die Rechte des ServiceAccounts.
+Deshalb nur `view` vergeben. Secrets sind damit nicht lesbar.
+
+Headlamp sendet im Browser teils Anfragen ohne die Basic-Auth-Daten, dann erscheint
+der Passwortdialog immer wieder. Deshalb setzt Traefik nach der ersten Anmeldung ein Cookie
+(12 Stunden). Anfragen mit diesem Cookie laufen ueber eine eigene IngressRoute ohne Basic Auth.
+Der Cookie-Wert `GATEWERT` wird beim Anwenden zufaellig erzeugt. Ein neues Passwort macht
+alte Cookies nicht ungueltig, dafuer Schritt 8 mit neuem Wert wiederholen.
+
+![Zugriff auf Headlamp: Basic Auth beim ersten Aufruf, danach Cookie](kubernetes-gui/img/headlamp-zugriff.svg)
+
+### Voraussetzungen
+
+  * Traefik laeuft im Namespace `ingress` und hat eine oeffentliche IP
+  * Die CNI setzt NetworkPolicies durch (bei DOKS: Cilium)
+  * `kubectl`, `helm`, `htpasswd` (Paket apache2-utils)
+  * Ein DNS-Name, z.B. `headlamp.<deine-domain>` (in allen Dateien anpassen)
+
+### Schritt 1: DNS-Eintrag anlegen
+
+```
+kubectl -n ingress get svc traefik
+doctl compute domain records create <deine-domain> --record-type A --record-name headlamp --record-data <EXTERNAL-IP> --record-ttl 300
+```
+
+### Schritt 2: Traefik-CRDs installieren
+
+Traefik wurde hier mit `--skip-crds` installiert, weil sich die Gateway-API-CRDs
+von DOKS mit denen aus dem Traefik-Chart nicht vertragen.
+Deshalb installieren wir **nur** die CRDs der Gruppe `traefik.io`.
+Die Version muss zur Traefik-Version passen (hier v3.8).
+
+```
+kubectl apply --server-side -f https://raw.githubusercontent.com/traefik/traefik/v3.8/docs/content/reference/dynamic-configuration/kubernetes-crd-definition-v1.yml
+kubectl -n ingress rollout restart deployment traefik
+kubectl -n ingress rollout status deployment traefik
+```
+
+```
+kubectl get crd | grep traefik.io
+```
+
+Bei spaeteren `helm upgrade` von Traefik weiterhin `--skip-crds` angeben.
+Der Provider `kubernetescrd` muss aktiv sein (Standard im Chart).
+
+### Schritt 3: cert-manager installieren
+
+```
+helm repo add jetstack https://charts.jetstack.io
+helm repo update
+helm upgrade --install cert-manager jetstack/cert-manager -n cert-manager --create-namespace --set crds.enabled=true --wait
+```
+
+### Schritt 4: Vorbereitung
+
+```
+cd
+mkdir -p manifests
+cd manifests
+mkdir headlamp
+cd headlamp
+```
+
+### Schritt 5: Headlamp mit Helm installieren
+
+```
+## vi values.yml
+## Headlamp meldet sich selbst mit seinem ServiceAccount an.
+## "unsafe", weil jeder, der Headlamp erreicht, dessen Rechte hat:
+## deshalb nur view, Basic Auth davor und NetworkPolicy.
+config:
+  unsafeUseServiceAccountToken: true
+clusterRoleBinding:
+  create: true
+  clusterRoleName: view
+```
+
+```
+helm repo add headlamp https://kubernetes-sigs.github.io/headlamp/
+helm repo update
+helm upgrade --install headlamp headlamp/headlamp --version 0.46.0 -n headlamp --create-namespace -f values.yml --wait
+```
+
+### Schritt 6: Benutzer und Passwort als Secret
+
+Das Secret darf **genau einen** Eintrag haben (`users`), sonst liefert Traefik 404.
+`htpasswd` fragt das Passwort ab.
+
+```
+htpasswd -cB users training
+kubectl -n headlamp create secret generic basicauth --from-file=users
+rm users
+```
+
+### Schritt 7: Manifeste anlegen
+
+```
+## vi 01-rbac.yml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: headlamp-extra-view
+rules:
+- apiGroups: [""]
+  resources: ["nodes","persistentvolumes"]
+  verbs: ["get","list","watch"]
+- apiGroups: ["storage.k8s.io"]
+  resources: ["storageclasses"]
+  verbs: ["get","list","watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: headlamp-extra-view
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: headlamp-extra-view
+subjects:
+- kind: ServiceAccount
+  name: headlamp
+  namespace: headlamp
+```
+
+```
+## vi 02-middleware.yml
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: basicauth
+spec:
+  basicAuth:
+    secret: basicauth
+    realm: Training
+    # Authorization-Header nicht an Headlamp weiterreichen
+    removeHeader: true
+```
+
+```
+## vi 03-clusterissuer.yml
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-prod
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-prod-account
+    solvers:
+    - http01:
+        ingress:
+          ingressClassName: traefik
+```
+
+```
+## vi 04-ingress.yml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: headlamp
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    # Format: <namespace>-<name>@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: headlamp-basicauth@kubernetescrd,headlamp-gate-cookie@kubernetescrd
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+spec:
+  ingressClassName: traefik
+  tls:
+  - hosts: [headlamp.<deine-domain>]
+    secretName: headlamp-tls
+  rules:
+  - host: headlamp.<deine-domain>
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: headlamp
+            port:
+              number: 80
+```
+
+```
+## vi 05-networkpolicy.yml
+## Nur Traefik darf Headlamp erreichen, sonst umgehen Pods im Cluster die Basic Auth
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: headlamp-nur-traefik
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: headlamp
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: ingress
+    ports:
+    - port: 4466
+```
+
+```
+## vi 06-cookie.yml
+## Nach erfolgreicher Basic Auth: Cookie setzen
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: gate-cookie
+spec:
+  headers:
+    customResponseHeaders:
+      Set-Cookie: "hl_gate=GATEWERT; Path=/; Max-Age=43200; Secure; HttpOnly; SameSite=Strict"
+---
+## Authorization-Header des Browsers nicht an Headlamp weiterreichen
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-authorization
+spec:
+  headers:
+    customRequestHeaders:
+      Authorization: ""
+---
+## Mit gueltigem Cookie: ohne Basic Auth durchlassen
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: headlamp-cookie
+spec:
+  entryPoints: [websecure]
+  routes:
+  - kind: Rule
+    match: Host(`headlamp.<deine-domain>`) && HeaderRegexp(`Cookie`, `(^|; )hl_gate=GATEWERT(;|$)`)
+    priority: 1000
+    middlewares:
+    - name: strip-authorization
+    services:
+    - name: headlamp
+      port: 80
+  tls:
+    secretName: headlamp-tls
+```
+
+### Schritt 8: Anwenden
+
+```
+kubectl -n headlamp apply -f 01-rbac.yml -f 02-middleware.yml -f 03-clusterissuer.yml -f 04-ingress.yml -f 05-networkpolicy.yml
+sed "s/GATEWERT/$(openssl rand -hex 24)/g" 06-cookie.yml | kubectl -n headlamp apply -f -
+kubectl -n headlamp get certificate
+```
+
+Warten, bis das Zertifikat `READY True` ist.
+
+### Schritt 9: Testen
+
+Ohne Passwort: 401
+
+```
+curl -s -o /dev/null -w "%{http_code}\n" https://headlamp.<deine-domain>/
+```
+
+Mit Passwort: 200 (curl fragt das Passwort ab)
+
+```
+curl -s -o /dev/null -w "%{http_code}\n" -u training https://headlamp.<deine-domain>/
+```
+
+Danach im Browser oeffnen: https://headlamp.<deine-domain>
+
+### Fehlersuche
+
+| Symptom | Ursache |
+|---------|---------|
+| 404 | Middleware nicht geladen: `kubectl -n ingress logs deployment/traefik` |
+| Dialog erscheint immer wieder | Passwort falsch, `06-cookie.yml` fehlt oder `unsafeUseServiceAccountToken` fehlt |
+| Zertifikat nicht READY | `kubectl -n headlamp describe challenge`, DNS pruefen |
+| "no permissions" bei einzelnen Ansichten | Rolle `view` darf das nicht (gewollt) |
+
+### Aufraeumen
+
+```
+helm uninstall headlamp -n headlamp
+kubectl delete clusterrolebinding headlamp-extra-view
+kubectl delete clusterrole headlamp-extra-view
+kubectl delete clusterissuer letsencrypt-prod
+kubectl delete namespace headlamp
+```
+
+DNS-Eintrag entfernen:
+
+```
+doctl compute domain records list <deine-domain> | grep headlamp
+doctl compute domain records delete <deine-domain> <ID>
+```
+
+cert-manager und die Traefik-CRDs nur entfernen, wenn sie sonst niemand nutzt.
+
 ## Kubernetes CI/CD (Optional) 
 
 ## Tipps & Tricks 
@@ -27342,6 +30553,13 @@ kubectl get deploy --show-labels
 
 ```
 
+### Zu den nodes 
+
+```
+kubectl get nodes
+kubectl get nodes -o wide
+```
+
 
 
 ### Zu den Pods 
@@ -27490,6 +30708,445 @@ spec:
   * https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/annotations/#configuration-snippet
 
 ## Übungen 
+
+### Training 23.–25.09.2026: Pad-Zusammenfassung (alle Übungen)
+
+
+**Zeitraum:** 23.09. – 25.09.2026
+**Quelle:** [yopad.eu/p/kubernetes](https://yopad.eu/p/kubernetes) (Stand 25.09.2026)
+
+Dieses Dokument fasst das gemeinsame Etherpad des Trainings zusammen: alle Übungen und Infos in der Reihenfolge, in der wir sie durchgegangen sind, plus Zeitplan und Agenda-Status.
+
+---
+
+### Organisatorisches
+
+| Was | Wo |
+|---|---|
+| Dokumentation / Agenda | [README.md](../README.md) |
+| Jochen bewerten | <https://reviews.appv2.t3isp.de/E4U6> |
+| Newsletter | j.metzger@t3company.de |
+| Bastion-Client (SSH) | `client-aok.do.t3isp.de`, Port 22 |
+| SSH-Client für Windows | [PuTTY](https://the.earth.li/~sgtatham/putty/latest/w64/putty.exe) |
+
+Die Zuordnung der Teilnehmer zu den Logins `tln1` – `tln9` steht im Pad und wird hier bewusst nicht veröffentlicht.
+
+#### Zeitplanung
+
+| Zeit | Block |
+|---|---|
+| 09:00 – 10:30 | Block I |
+| 10:30 – 10:45 | Frühstück |
+| 10:45 – 12:15 | Block II |
+| 12:15 – 13:15 | Mittag |
+| 13:15 – 14:45 | Block III |
+| 14:45 – 15:00 | Teatime |
+| 15:00 – 16:30 | Block IV |
+
+---
+
+### Tag 1 – Container, Kubernetes-Architektur, Pods, Deployments, Services
+
+#### Info 1.1 – Docker-Container auf dem Linux-System
+
+Jochen malt: Wie ein Container auf dem Linux-System aufgebaut ist (Namespaces, Cgroups, Layer).
+
+#### Info 1.2 – Docker Container
+
+* [Was ist ein Container?](../container.md)
+
+#### Info 1.3 – Docker Images
+
+* [Was sind Container Images?](../container-images.md)
+
+#### Info 1.4 – Schaubild Architektur
+
+* [Übersicht Architektur](../architektur.md)
+
+#### Info 1.5 – Kubernetes Aufbau
+
+* [Kubernetes Architektur](../kubernetes/architecture.md)
+
+#### Übung 1.6 – Zugang zum Trainings-Client
+
+Mit PuTTY oder `ssh` auf den Bastion-Client verbinden:
+
+```bash
+ssh tln<x>@client-aok.do.t3isp.de
+```
+
+#### Übung 1.7 – kubectl einrichten
+
+* [kubectl einrichten mit Namespace](../kubectl/kubectl-einrichten.md)
+
+#### Übung 1.8 – Pod mit `kubectl run`
+
+* [kubectl run – Beispiel](../kubectl/run-with-example.md)
+
+#### Info 1.9 – Applikation aus Standardobjekten bauen
+
+* [Bauen einer Webanwendung mit Resource-Objekten](../bauen-einer-webanwendung.md)
+
+#### Info 1.10 – Anatomie einer Webanwendung
+
+* [Anatomie einer Webanwendung](../anatomie-einer-webanwendung.md)
+
+#### Übung 1.11 – Pod mit Manifest
+
+* [Pod nginx (Manifest)](../kubectl-examples/01-pod-nginx.md)
+
+#### Übung 1.12 – Walkthrough: ReplicaSet erstellen
+
+* [ReplicaSet – Walkthrough Erstellen](../kubectl-examples/01a-replicaset-nginx.md#walkthrough-erstellen)
+
+#### Übung 1.13 – ReplicaSet erstellen
+
+Nur den Punkt „Erstellen" bearbeiten.
+
+* [ReplicaSet nginx](../kubectl-examples/01a-replicaset-nginx.md)
+
+#### Übung 1.14 – Deployment
+
+* [Deployment nginx](../kubectl-examples/03-nginx-deployment.md)
+
+#### Übung 1.15 – Services (ClusterIP)
+
+* [Service – Example I: ClusterIP](../kubectl-examples/03b-service.md#example-i--service-with-clusterip)
+
+#### Übung 1.16 – Netzverbindung testen
+
+```bash
+## IP-Adresse eines Pods aus dem Deployment ermitteln
+kubectl get pods -o wide
+
+## IP des Services
+kubectl get svc svc-nginx -o wide
+
+## Test-Pod starten (wird nach dem Beenden automatisch gelöscht)
+kubectl run podtest --rm -it --image busybox
+```
+
+Innerhalb des Test-Pods:
+
+```bash
+ping -c4 <pod-ip>
+wget -O - <pod-ip>
+ping -c4 <cluster-ip>
+wget -O - <cluster-ip>
+exit
+```
+
+#### Übung 1.17 – NodePort
+
+* [Service – Example II: NodePort](../kubectl-examples/03b-service.md#example-ii--short-version-nodeport)
+
+#### Übung 1.18 – LoadBalancer (Example III)
+
+* [Service – Example III: LoadBalancer / ExternalIP](../kubectl-examples/03b-service.md#example-iii-service-mit-loadbalancer-externalip)
+
+#### Übung 1.19 – DNS-basierte Verbindungen
+
+* [DNS Resolution – Services](../kubernetes-networks/dns-resolution-services.md)
+
+#### Info 1.20 – Ingress Controller
+
+* [Traefik Ingress Controller mit Helm installieren](../ingress/traefik/install-with-helm.md)
+
+---
+
+### Tag 2 – Ingress, ConfigMaps, Secrets, Vault, Helm
+
+#### Übung 2.1 – Ingress mit Hostnamen (Schritt 1: Deployment und Services)
+
+Vorher aufräumen:
+
+```bash
+cd
+cd manifests/04-service
+kubectl delete -f .
+```
+
+* [Ingress mit Traefik und Hostnamen](../kubectl-examples/04-ingress-traefik-with-hostnames-deployment.md)
+
+#### Übung 2.2 – Ingress bis Schritt 4.1 (inklusive)
+
+Thema: `kind` und die „Landkarte" der API-Groups.
+
+#### Übung 2.3 – Ingress mit SSL / TLS
+
+* [Ingress-Objekt mit TLS erstellen (Schritt 3)](../ingress/https-letsencrypt-ingress-traefik.md#schritt-3-ingress-objekt-mit-tls-erstellen)
+
+#### Übung 2.4 – ConfigMap mit MariaDB (Schritt 1 + 2)
+
+* [ConfigMap Example MariaDB](../kubectl-examples/06a-configmap-mariadb.md)
+
+#### Übung 2.5 – Umbau auf Secret
+
+Secret-Manifest per Dry-Run erzeugen:
+
+```bash
+kubectl create secret generic mariadb-secret \
+  --from-literal=MARIADB_ROOT_PASSWORD=<passwort> \
+  --dry-run=client -o yaml > 01-secrets.yml
+```
+
+Dann in `02-deploy.yml` anpassen:
+
+* `configMapRef:` → `secretRef:`
+* `mariadb-configmap` → `mariadb-secret`
+
+```bash
+kubectl apply -f .
+kubectl get pods   # Läuft der Pod?
+```
+
+#### Info 2.6 – Vault
+
+* [HashiCorp Vault – Architektur einfach erklärt](../hashicorp-vault/architektur-einfach-erklaert.md)
+* Ausführlich im Advanced-Workshop: [workshop-kubernetes-advanced-2026-Q3](https://github.com/jmetzger/workshop-kubernetes-advanced-2026-Q3/blob/main/hashicorp-vault/architektur-einfach-erklaert.md)
+
+#### Info 2.7 – Helm Grundlagen
+
+* [Helm Grundlagen](../helm/grundlagen.md)
+
+#### Übung 2.8 – Helm Chart installieren (Schritt 1)
+
+* [MariaDB mit Helm (cloudpirates)](../exercises/install/mariadb-cloudpirates.md)
+
+#### Übung 2.9 – Helm Chart Upgrade (Schritt 2)
+
+* [Upgrade auf neue Version](../exercises/install/mariadb-cloudpirates.md#schritt-2-exercise-upgrade-to-new-version)
+
+#### Übung 2.10 – Upgrade mit Deinstallation (Schritt 3)
+
+* [Upgrade mit Deinstallation](../exercises/install/mariadb-cloudpirates.md#schritt-3-exercise-upgrade-to-new-version)
+
+---
+
+### Tag 3 – CNCF, Storage, RBAC, QoS, Autoscaling, StatefulSets, Monitoring
+
+#### Übung 3.1 – CNCF Landscape
+
+* <https://landscape.cncf.io>
+
+#### Übung 3.2 – NFS mit Pod (CSI)
+
+* [NFS Exercise – Persistent Volume Claim (ab Step 3)](../kubernetes-csi/nfs-exercise.md#step-3-persistent-volume-claim)
+
+#### Übung 3.3 – Traefik: RBAC-Analyse
+
+```bash
+kubectl get ns                      # Gibt es einen Namespace "ingress"?
+kubectl -n ingress get sa
+kubectl -n ingress get sa traefik
+```
+
+**Quizfrage:** Ihr wollt herausfinden, ob im Traefik-Pod wirklich der ServiceAccount `traefik` eingehängt ist. Wie seht ihr das?
+
+```bash
+kubectl -n ingress get pod <traefik-pod> -o yaml | grep serviceAccount
+```
+
+Weiter mit Rollen und ClusterRoles:
+
+```bash
+kubectl -n traefik get roles                   # Rolle traefik?
+kubectl get clusterroles | grep traefik
+kubectl get clusterrole <clusterrole-fuer-traefik> -o yaml
+```
+
+Siehe auch: [Kubernetes RBAC – was darf Traefik](../kubernetes-rbac/was-darf-traefik.md)
+
+#### Übung 3.4 – RoleBinding / ClusterRoleBinding
+
+```bash
+kubectl get clusterrolebinding | grep traefik-ingress
+```
+
+#### Info 3.5 – „Ich darf alles": ClusterRole
+
+Diskussion: Was bedeutet eine ClusterRole mit vollen Rechten, und warum sollte man das vermeiden.
+
+#### Übung 3.6 – Pod suchen und Quality of Service ablesen
+
+```bash
+kubectl describe pods <name-des-pods> | grep QoS
+```
+
+* Hintergrund: [Quality of Service – evict pods](../kubernetes/qos-class.md)
+
+#### Übung 3.7 – Horizontal Pod Autoscaler
+
+* [Kubernetes Autoscaling](../kubernetes/autoscaling.md)
+
+#### Übung 3.8 – StatefulSet
+
+* [Example StatefulSet](../kubectl-examples/10-statefulset.md)
+
+#### Info 3.9 – Monitoring
+
+* [Prometheus Monitoring Server (Overview)](../prometheus/overview.md)
+* [Prometheus / Grafana Stack installieren](../prometheus-grafana/install-with-helm.md)
+
+#### Übung 3.10 – Prometheus GUI
+
+* [Übung: Prometheus UI und PromQL](../prometheus-grafana/uebung-prometheus-ui-promql.md)
+
+#### Übung 3.11 – Metrics-Endpunkt direkt scrapen
+
+```bash
+kubectl run metrics-check -it --rm --image=curlimages/curl \
+  --restart=Never -- \
+  curl -s http://node-exporter.monitoring.svc.cluster.local:9100/metrics \
+  | head -40
+```
+
+* [Schritt 2: Metrics direkt ansehen](../prometheus-grafana/uebung-prometheus-ui-promql.md#schritt-2-metrics-direkt-ansehen)
+
+#### Übung 3.12 – Readiness Probe
+
+* [Übung: Readiness Probe mit HTTP](../kubectl-examples/03c-readiness-probe.md)
+
+---
+
+### Offene Themen / Wünsche aus dem Training
+
+* Kong Gateway Operator
+* PostgreSQL mit CloudNativePG → [HA mit dem Postgres Operator](../databases/postgresql/operator/cloudnativepg.md)
+
+---
+
+### Agenda-Status (Abgleich mit der offiziellen Agenda)
+
+Legende: ✅ behandelt · 🔄 laufend · ⬜ offen
+
+#### Kubernetes Grundlagen
+
+| Thema | Status |
+|---|---|
+| Motivation für Container und Möglichkeiten der Containertechnologie | ✅ |
+| Einführung in Containertechnologie und das Arbeiten mit Containern | ✅ |
+| Docker Ecosystem | ✅ |
+| Linux Kernelfunktionen | ✅ |
+| Vergleich Systemvirtualisierung und Container | ✅ |
+| Design-Prinzipien für Cloud-Native-Anwendungen | ⬜ |
+
+#### Einführung in Kubernetes
+
+| Thema | Status |
+|---|---|
+| Motivation für eine Orchestrierungsplattform | ✅ |
+| Vorteile und Kosten von Kubernetes | ✅ |
+| Eigenschaften von Kubernetes im Überblick | ⬜ |
+
+#### Kubernetes Architektur und Konzept
+
+| Thema | Status |
+|---|---|
+| System-Übersicht mit allen Komponenten (API Server, Controller Manager, Scheduler) | ✅ |
+| Installations-Optionen (Cloud, Minikube, etc.) | ⬜ |
+
+#### Setup der Arbeitsumgebung und Nutzen der CLI
+
+| Thema | Status |
+|---|---|
+| Config-File und der Arbeitsbereich (Context) | ✅ |
+| CLI-Tool (kubectl) | 🔄 |
+| Imperatives und deklaratives Management | ✅ |
+
+#### Pod-Konzept
+
+| Thema | Status |
+|---|---|
+| Pod-Konzept | ✅ |
+
+#### Flexibles Anwendungsdeployment
+
+| Thema | Status |
+|---|---|
+| Arbeiten mit Labels und Label-Selektoren | ✅ |
+
+#### Workloads
+
+| Thema | Status |
+|---|---|
+| Pods | ✅ |
+| Deployments | ✅ |
+| StatefulSets | ✅ (Übung 3.8) |
+| DaemonSets | ⬜ |
+| Jobs | ⬜ |
+
+#### Datenspeicher bereitstellen
+
+| Thema | Status |
+|---|---|
+| Einfache Volumes | ⬜ |
+| Persistente Volumes | ✅ (Übung 3.2) |
+
+#### Konfigurationsdaten und Secrets bereitstellen
+
+| Thema | Status |
+|---|---|
+| ConfigMaps | ✅ |
+| Secrets | ✅ |
+
+#### Netzwerkverbindungen bereitstellen
+
+| Thema | Status |
+|---|---|
+| Architektur des Kubernetes-Netzwerks | ⬜ |
+| Verbindungen zwischen Containern, Verbindungen nach außen | ✅ |
+| Load Balancing und NodePort | ✅ |
+| DNS-basierte Verbindungen | ✅ |
+| Ingress | ✅ (Übungen 2.1 – 2.3) |
+
+#### Steuerung, Überwachung und Kontrolle von Anwendungen
+
+| Thema | Status |
+|---|---|
+| Quality Class | ✅ (Übung 3.6) |
+| Health Checks für Pods (Container) | ✅ (Übung 3.12) |
+| Scheduling steuern (Taints und Tolerations) | ⬜ |
+
+#### Komplexe Anwendungen einfach deployen: Der Helm-Paketmanager
+
+| Thema | Status |
+|---|---|
+| Paketformat | ✅ |
+| Anwendungsdeployment vereinfachen | ✅ |
+| Anwendungsdeployment flexibel gestalten | ✅ |
+| Lifecycle-Management: Upgrade, Rollback und mehr | ✅ (Übungen 2.8 – 2.10) |
+| Helm Charts und die Community | ✅ |
+
+#### Troubleshooting
+
+| Thema | Status |
+|---|---|
+| Zugriff auf einen Pod (`kubectl exec`) | ⬜ fehlt noch |
+| Netzwerkverbindungen testen | ✅ |
+| Logging / Event-Infos des CLI-Tools | ⬜ |
+
+#### Zugriffskontrolle
+
+| Thema | Status |
+|---|---|
+| Rollenbasierte Zugriffskontrolle | ✅ (Übungen 3.3 – 3.5) |
+| Richtlinien | ⬜ |
+| Service Accounts | ✅ (Übung 3.3) |
+
+#### Dashboard und andere GUI
+
+| Thema | Status |
+|---|---|
+| Dashboard und andere GUI | ⬜ |
+
+#### Cluster-Erweiterungen
+
+| Thema | Status |
+|---|---|
+| Monitoring und Logging (Fluentd, Elastic, Prometheus) | ✅ (Übungen 3.9 – 3.11) |
+| Cluster DNS | ✅ |
+| CNCF und Ausblick → [landscape.cncf.io](https://landscape.cncf.io) | ✅ (Übung 3.1) |
 
 ### übung Tag 3
 
