@@ -35,33 +35,7 @@ gibt. Wie dieses sicher **erzeugt und verwaltet** wird, ist eine eigene Frage:
 - [SOPS + Age/KMS](/kubectl-examples/09-mariadb-secret-mit-sops.md) — Secret-Datei lokal/CI entschlüsseln, dann `kubectl apply`
 - [HashiCorp Vault](/hashicorp-vault/overview.md) — zentrales Secret-Management, Injection direkt in den Pod (ganz ohne natives `Secret`-Objekt möglich)
 - [Vergleich der Ansätze](secret-management-vergleich.md) — GitLab CI/CD vs. SOPS vs. Vault
-- **AWS Secrets Manager + KMS** — siehe Schaubild unten
-
-## 4. AWS Secrets Manager + KMS an Kubernetes anbinden
-
-Wenn die Secrets bereits in AWS Secrets Manager liegen (dort per KMS verschlüsselt),
-ist der gängige Weg der **External Secrets Operator (ESO)**: er läuft im Cluster, holt
-sich über eine eng begrenzte IAM-Rolle (IRSA) periodisch den aktuellen Wert aus Secrets
-Manager und legt daraus ein ganz normales Kubernetes-`Secret` an — das dann wie in
-Abschnitt 1 per `env`/`envFrom`/Volume genutzt wird.
-
-![AWS Secrets Manager + KMS via External Secrets Operator](img/03-aws-secrets-manager-eso.svg)
-
-**Warum ESO die bevorzugte Wahl ist:**
-
-| Kriterium | External Secrets Operator (ESO) | AWS Secrets Store CSI Driver |
-|---|---|---|
-| Verbreitung / Doku | Sehr weit verbreitet, viele Backends (nicht nur AWS) | AWS-spezifisch, weniger verbreitet |
-| GitOps-fähig | Ja — Manifest referenziert nur die ARN | Ja — ähnliches Prinzip |
-| Erzeugt natives `Secret`-Objekt | Ja → funktioniert mit `env`/`envFrom` | Optional (Sync-Feature), Standard ist reiner Volume-Mount |
-| Ohne persistentes `Secret`-Objekt | Nein, per Design | Ja — etwas kleinere Angriffsfläche |
-
-Für die meisten Fälle (v.a. wenn ENV-Variablen gebraucht werden) ist ESO der pragmatischste
-Weg. Nur wenn bewusst **kein** Kubernetes-`Secret`-Objekt im Cluster persistiert werden soll,
-lohnt sich der CSI Driver.
-
-Konkretes Setup Schritt für Schritt (Helm-Installation, IAM-Rolle, `SecretStore`,
-`ExternalSecret`): [External Secrets Operator mit AWS Secrets Manager + KMS einrichten](/aws/eso-secrets-manager-setup.md).
+- [AWS Secrets Manager + KMS](/aws/secrets-manager-kubernetes.md) — ESO oder CSI Driver
 
 ## Kurz zusammengefasst
 
