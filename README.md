@@ -90,6 +90,9 @@
      * [registry mit secret auth](https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/)
      * [Kubernetes secrets mit sops (mariadb)](kubectl-examples/09-mariadb-secret-mit-sops.md)
      * [Vergleich: GitLab CI/CD vs. SOPS vs. Vault](/kubernetes/secrets/secret-management-vergleich.md)
+     * [AWS Secrets Manager + KMS an Kubernetes anbinden - ESO oder CSI Driver](aws/secrets-manager-kubernetes.md)
+     * [External Secrets Operator (ESO) mit AWS Secrets Manager + KMS einrichten](aws/eso-secrets-manager-setup.md)
+     * [AWS CSI Provider mit AWS Secrets Manager + KMS einrichten](aws/csi-secrets-manager-setup.md)
 
   1. Hashicorp Vault
      * [Architektur einfach erklaert](/hashicorp-vault/architektur-einfach-erklaert.md)
@@ -406,10 +409,7 @@
      * [Tasks Documentation - Good one !](https://kubernetes.io/docs/tasks)
     
   1. AWS
-     * [AWS Secrets Manager + KMS an Kubernetes anbinden - ESO oder CSI Driver](aws/secrets-manager-kubernetes.md)
-     * [External Secrets Operator (ESO) mit AWS Secrets Manager + KMS einrichten](aws/eso-secrets-manager-setup.md)
      * [ESO mit AWS Secrets Manager - Secret als Volume-Mount](aws/eso-secrets-manager-volume-setup.md)
-     * [AWS CSI Provider mit AWS Secrets Manager + KMS einrichten](aws/csi-secrets-manager-setup.md)
  
   1. Documentation for Settings right resources/limits
      * [Goldilocks](https://www.fairwinds.com/blog/introducing-goldilocks-a-tool-for-recommending-resource-requests)
