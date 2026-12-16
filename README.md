@@ -520,6 +520,7 @@
   1. Kubernetes GUI 
      * [Rancher](/kubernetes-gui/ranchner.md) 
      * [Kubernetes Dashboard](kubernetes-gui/kubernetes-dashboard.md) 
+     * [Headlamp installieren (Basic Auth mit Traefik, Let's Encrypt)](kubernetes-gui/headlamp-basicauth-letsencrypt.md)
 
   1. Kubernetes CI/CD (Optional) 
      * Canary Deployment (Devs/Ops) 
