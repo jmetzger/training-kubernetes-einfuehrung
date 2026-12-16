@@ -19,6 +19,12 @@ Beide verwenden den Header `Authorization`.
 **Wichtig:** Wer das Passwort kennt, hat die Rechte des ServiceAccounts.
 Deshalb nur `view` vergeben. Secrets sind damit nicht lesbar.
 
+Headlamp sendet im Browser teils Anfragen ohne die Basic-Auth-Daten, dann erscheint
+der Passwortdialog immer wieder. Deshalb setzt Traefik nach der ersten Anmeldung ein Cookie
+(12 Stunden). Anfragen mit diesem Cookie laufen ueber eine eigene IngressRoute ohne Basic Auth.
+Der Cookie-Wert `GATEWERT` wird beim Anwenden zufaellig erzeugt. Ein neues Passwort macht
+alte Cookies nicht ungueltig, dafuer Schritt 8 mit neuem Wert wiederholen.
+
 ## Voraussetzungen
 
   * Traefik laeuft im Namespace `ingress` und hat eine oeffentliche IP
@@ -172,7 +178,8 @@ metadata:
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
     # Format: <namespace>-<name>@kubernetescrd
-    traefik.ingress.kubernetes.io/router.middlewares: headlamp-basicauth@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: headlamp-basicauth@kubernetescrd,headlamp-gate-cookie@kubernetescrd
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
 spec:
   ingressClassName: traefik
   tls:
@@ -212,10 +219,53 @@ spec:
     - port: 4466
 ```
 
+```
+# vi 06-cookie.yml
+# Nach erfolgreicher Basic Auth: Cookie setzen
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: gate-cookie
+spec:
+  headers:
+    customResponseHeaders:
+      Set-Cookie: "hl_gate=GATEWERT; Path=/; Max-Age=43200; Secure; HttpOnly; SameSite=Strict"
+---
+# Authorization-Header des Browsers nicht an Headlamp weiterreichen
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-authorization
+spec:
+  headers:
+    customRequestHeaders:
+      Authorization: ""
+---
+# Mit gueltigem Cookie: ohne Basic Auth durchlassen
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: headlamp-cookie
+spec:
+  entryPoints: [websecure]
+  routes:
+  - kind: Rule
+    match: Host(`headlamp.<deine-domain>`) && HeaderRegexp(`Cookie`, `(^|; )hl_gate=GATEWERT(;|$)`)
+    priority: 1000
+    middlewares:
+    - name: strip-authorization
+    services:
+    - name: headlamp
+      port: 80
+  tls:
+    secretName: headlamp-tls
+```
+
 ## Schritt 8: Anwenden
 
 ```
 kubectl -n headlamp apply -f 01-rbac.yml -f 02-middleware.yml -f 03-clusterissuer.yml -f 04-ingress.yml -f 05-networkpolicy.yml
+sed "s/GATEWERT/$(openssl rand -hex 24)/g" 06-cookie.yml | kubectl -n headlamp apply -f -
 kubectl -n headlamp get certificate
 ```
 
@@ -242,7 +292,7 @@ Danach im Browser oeffnen: https://headlamp.<deine-domain>
 | Symptom | Ursache |
 |---------|---------|
 | 404 | Middleware nicht geladen: `kubectl -n ingress logs deployment/traefik` |
-| Dialog erscheint immer wieder | Passwort falsch, oder `unsafeUseServiceAccountToken` fehlt |
+| Dialog erscheint immer wieder | Passwort falsch, `06-cookie.yml` fehlt oder `unsafeUseServiceAccountToken` fehlt |
 | Zertifikat nicht READY | `kubectl -n headlamp describe challenge`, DNS pruefen |
 | "no permissions" bei einzelnen Ansichten | Rolle `view` darf das nicht (gewollt) |
 
